@@ -19,7 +19,9 @@
 
     unfolds_design4_cpp: import 'unfolds_design4.libsonnet',
 
-    cand_hit_standard_cpp: import 'cand_hit_standard.libsonnet',
+    cand_hit_standard_cpp: (import 'cand_hit_standard.libsonnet') + {
+      roi_creator: 'unfold_wire_design4',
+    },
 
     find_hits_with_gaussians_design4_cpp:
       import 'find_hits_with_gaussians_design4.libsonnet',

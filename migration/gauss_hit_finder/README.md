@@ -13,7 +13,7 @@ module used by DUNE or any other experiment
 for production or physics. That belongs in some other
 repository.
 
-This example is based on `main` branch of `phlex` as of the
+This example is based on the `main` branch of `phlex` as of the
 last time the example was updated. It might need modifications
 to work with the newest version of `phlex`. The migration to
 phlex started with the version of GausHitFinder_module.cc in
@@ -139,6 +139,42 @@ the caller to supply both `creator` and `filename_prefix`.
 23. gaus.hpp
 24. legacy_hit_candidates.hpp
 
+Design 5 is like design 4 except the two unfolds have been
+combined into one unfold and the two folds have been combined
+into one fold. The wire layer is gone and the resulting layer
+hierarchy is: spill -> roi. The single unfold
+(`unfold_wire_vector_to_roi`) walks over all the ROIs of all
+the wires in the input `std::vector<recob::Wire>`, skipping
+wires that have no ROIs, and emits one `wire_roi_data` per ROI.
+The single fold (`fold_roi_hits_into_vector`) collects the hits
+from every ROI directly into the output `std::vector<recob::Hit>`
+for the spill. The candidate-hit-finding and Gaussian hit-fitting
+algorithms are the same as in design 4.
+
+1. find_hits_with_gaussians_design5.hpp
+2. find_hits_with_gaussians_design5.cpp
+3. register_find_hits_with_gaussians_design5.cpp
+4. register_cand_hit_standard.cpp
+5. register_cand_hit_derivative.cpp
+6. register_unfold.cpp
+7. register_fold.cpp
+8. test_find_hits_with_gaussians_design5.jsonnet
+9. cand_hit_standard.hpp
+10. cand_hit_standard.cpp
+11. cand_hit_derivative.hpp
+12. cand_hit_derivative.cpp
+13. waveform_helper.hpp
+14. waveform_helper.cpp
+15. hit_candidate.hpp
+16. wire_roi_data.hpp
+17. cand_hit_standard.libsonnet
+18. cand_hit_derivative.libsonnet
+19. unfold.libsonnet
+20. find_hits_with_gaussians_design5.libsonnet
+21. fold.libsonnet
+22. gaus.hpp
+23. legacy_hit_candidates.hpp
+
 We plan to implement more prototype migrations
 of GausHitFinder in the future to explore the
 possibilities and execute tests.
@@ -189,11 +225,8 @@ The first example was implemented as a single `phlex`
 transform. Does it make sense to split it with unfolds
 and folds? Does it make sense to have multiple transforms?
 We don't know the answers to these questions yet.
-Getting the single transform to work was a good first step.
-
-The next version (design 5) will combine the two unfolds into one
-and also the two folds into one. We do not have concrete plans
-yet for the versions that come after that.
+We have made 5 versions beyond the first example (see
+details above) and are discussing making more.
 
 `Phlex` will not support the `Tools` feature that existed in
 `art`. One possibility is that algorithm nodes scheduled
@@ -202,8 +235,8 @@ don't need a separate plugin system like `Tools`.
 As discussed above, the cand_hit_standard tool has been
 reimplemented as a transform. There was also a peak
 fitter tool in the LArSoft version of GausHitFinder.
-We might convert that to also be a transform or explore
-other alternatives related to `Tools`.
+In the future, we might convert that to also be a transform
+or explore other alternatives related to `Tools`.
 
 I do not know yet how to deal with the fact that `GausHitFinder`
 can be configured to produce 1 or 2 output data products.
