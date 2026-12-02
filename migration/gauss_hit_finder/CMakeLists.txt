@@ -8,6 +8,7 @@ add_library(
   find_hits_with_gaussians_design2.cpp
   find_hits_with_gaussians_design3.cpp
   find_hits_with_gaussians_design4.cpp
+  find_hits_with_gaussians_design5.cpp
   copied_from_larsoft_minor_edits/Hit.cxx
   copied_from_larsoft_minor_edits/geo_types.cxx
   copied_from_larsoft_minor_edits/CandHitStandard.cxx
@@ -32,7 +33,7 @@ add_library(wires_source MODULE wires_source.cpp)
 target_link_libraries(wires_source PRIVATE phlex::module find_hits_with_gaussians)
 
 # Iterate over designs
-foreach(d RANGE 4)
+foreach(d RANGE 5)
   add_library(
     find_hits_with_gaussians_design${d}_hof
     MODULE
@@ -49,6 +50,9 @@ target_link_libraries(find_hits_with_gaussians_design3_hof PRIVATE cand_hit_stan
 add_library(unfolds_design4_hof MODULE register_unfolds_design4.cpp)
 target_link_libraries(unfolds_design4_hof PRIVATE phlex::module find_hits_with_gaussians)
 
+add_library(unfold_hof MODULE register_unfold.cpp)
+target_link_libraries(unfold_hof PRIVATE phlex::module find_hits_with_gaussians)
+
 add_library(cand_hit_standard_hof MODULE register_cand_hit_standard.cpp)
 target_link_libraries(cand_hit_standard_hof PRIVATE phlex::module cand_hit_standard)
 
@@ -57,6 +61,9 @@ target_link_libraries(cand_hit_derivative_hof PRIVATE phlex::module cand_hit_der
 
 add_library(folds_design4_hof MODULE register_folds_design4.cpp)
 target_link_libraries(folds_design4_hof PRIVATE phlex::module find_hits_with_gaussians)
+
+add_library(fold_hof MODULE register_fold.cpp)
+target_link_libraries(fold_hof PRIVATE phlex::module find_hits_with_gaussians)
 
 add_library(
   find_hits_with_gaussians_cell_id_hof
@@ -95,6 +102,9 @@ file(COPY ${test_files_art} DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 #             split into one registration for the unfolds, one for
 #             each of the two candidate finders, one for the rest
 #             of the hit finder, and one for the folds.
+#   design5 - like design4 except the two unfolds have been combined
+#             into one unfold and the two folds have been combined
+#             into one fold.
 #
 # All variants use a common wrapper script (run_test.sh) that deletes
 # stale output files before the running phlex and then verifies all
@@ -110,7 +120,7 @@ endif()
 set(all_run_tests "")
 
 # Iterate over designs
-foreach(d RANGE 4)
+foreach(d RANGE 5)
   set(run_test "GausHitFinderTestDesign${d}")
   set(fixture "GausHitFinderDesign${d}Fixture")
   set(output_prefix "hits_design${d}")
