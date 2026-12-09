@@ -3,7 +3,7 @@
   cpp: 'cand_hit_derivative_hof',
 
   // Input: wire_roi_data
-  roi_creator: 'unfold_wire_design4',
+  roi_creator: error 'cand_hit_derivative: roi_creator must be set by the user',
   roi_layer: 'roi',
 
   min_delta_ticks: 0,
