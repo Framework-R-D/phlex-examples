@@ -1,13 +1,13 @@
+#include "copied_from_larsoft_minor_edits/Wire.h"
+#include "wire_serialization.hpp"
+
+#include <phlex/configuration.hpp>
+#include <phlex/model/data_cell_index.hpp>
+#include <phlex/source.hpp>
+
 #include <exception>
 #include <string>
 #include <vector>
-
-#include "copied_from_larsoft_minor_edits/Wire.h"
-
-#include "phlex/configuration.hpp"
-#include "phlex/model/data_cell_index.hpp"
-#include "phlex/source.hpp"
-#include "wire_serialization.hpp"
 
 using namespace phlex;
 

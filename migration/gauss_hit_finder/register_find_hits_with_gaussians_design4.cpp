@@ -6,18 +6,18 @@
 //
 // See README.md for some general comments about this example.
 
-#include <memory>
-#include <string>
-#include <vector>
-
-#include "phlex/concurrency.hpp"
-#include "phlex/configuration.hpp"
-#include "phlex/core/product_selector.hpp"
-#include "phlex/module.hpp"
-
 #include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
 #include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
 #include "find_hits_with_gaussians_design4.hpp"
+
+#include <phlex/concurrency.hpp>
+#include <phlex/configuration.hpp>
+#include <phlex/core/product_selector.hpp>
+#include <phlex/module.hpp>
+
+#include <memory>
+#include <string>
+#include <vector>
 
 using namespace phlex;
 

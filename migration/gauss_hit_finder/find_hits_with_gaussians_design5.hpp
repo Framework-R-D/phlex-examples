@@ -35,16 +35,16 @@
 // gaushit:	@local::argoneut_gaushitfinder
 ////////////////////////////////////////////////////////////////////////
 
-#include <cstddef>
-#include <utility>
-#include <vector>
-
 #include "copied_from_larsoft_minor_edits/Hit.h"
 #include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
 #include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
 #include "copied_from_larsoft_minor_edits/Wire.h"
 #include "hit_candidate.hpp"
 #include "wire_roi_data.hpp"
+
+#include <cstddef>
+#include <utility>
+#include <vector>
 
 namespace examples {
 
@@ -55,8 +55,7 @@ namespace examples {
   public:
     explicit unfold_wire_vector_to_roi(std::vector<recob::Wire> const& wires);
 
-    using roi_iterator = std::pair<std::vector<recob::Wire>::const_iterator,
-                                   std::size_t>;
+    using roi_iterator = std::pair<std::vector<recob::Wire>::const_iterator, std::size_t>;
 
     roi_iterator initial_value() const;
     bool predicate(roi_iterator current) const;

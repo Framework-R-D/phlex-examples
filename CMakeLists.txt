@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.31)
 project(my_phlex_example VERSION 0.0.1 LANGUAGES CXX)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(CMAKE_CXX_STANDARD 23)
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")

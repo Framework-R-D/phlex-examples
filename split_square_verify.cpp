@@ -1,4 +1,4 @@
-#include "phlex/module.hpp"
+#include <phlex/module.hpp>
 
 #include <cassert>
 #include <cstddef>

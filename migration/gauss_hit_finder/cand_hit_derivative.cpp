@@ -4,6 +4,7 @@
 ////////////////////////////////////////////////////////////////////////
 
 #include "cand_hit_derivative.hpp"
+
 #include "waveform_helper.hpp"
 
 #include <algorithm>

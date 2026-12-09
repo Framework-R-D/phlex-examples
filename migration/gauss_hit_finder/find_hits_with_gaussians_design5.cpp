@@ -1,5 +1,12 @@
 // See README.md for some general comments about this example.
 
+#include "find_hits_with_gaussians_design5.hpp"
+
+#include "copied_from_larsoft_minor_edits/RawTypes.h"  // raw::ChannelID_t
+#include "copied_from_larsoft_minor_edits/geo_types.h" // geo::View_t, geo::SignalType, geo::WireID
+#include "gaus.hpp"
+#include "legacy_hit_candidates.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -8,12 +15,6 @@
 #include <limits>
 #include <numbers>
 #include <numeric>
-
-#include "copied_from_larsoft_minor_edits/RawTypes.h"  // raw::ChannelID_t
-#include "copied_from_larsoft_minor_edits/geo_types.h" // geo::View_t, geo::SignalType, geo::WireID
-#include "find_hits_with_gaussians_design5.hpp"
-#include "gaus.hpp"
-#include "legacy_hit_candidates.hpp"
 
 namespace examples {
 
@@ -60,8 +61,7 @@ namespace examples {
 
     roi_iterator next_roi = {current.first, current.second + 1};
     while (true) {
-      if (next_roi.first == end_ ||
-          next_roi.second < next_roi.first->SignalROI().n_ranges()) {
+      if (next_roi.first == end_ || next_roi.second < next_roi.first->SignalROI().n_ranges()) {
         break;
       }
       next_roi = {next_roi.first + 1, 0};

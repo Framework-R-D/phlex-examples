@@ -30,17 +30,17 @@
 // gaushit:	@local::argoneut_gaushitfinder
 ////////////////////////////////////////////////////////////////////////
 
-#include <cstddef>
-#include <memory>
-#include <utility>
-#include <vector>
-
 #include "copied_from_larsoft_minor_edits/CandHitStandard.h"
 #include "copied_from_larsoft_minor_edits/Hit.h"
 #include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
 #include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
 #include "copied_from_larsoft_minor_edits/Wire.h"
 #include "wire_roi_data.hpp"
+
+#include <cstddef>
+#include <memory>
+#include <utility>
+#include <vector>
 
 namespace examples {
 

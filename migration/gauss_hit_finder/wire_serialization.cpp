@@ -1,5 +1,7 @@
 #include "wire_serialization.hpp"
+
 #include "copied_from_larsoft_minor_edits/sparse_vector.h"
+
 #include <algorithm>
 #include <stdexcept>
 

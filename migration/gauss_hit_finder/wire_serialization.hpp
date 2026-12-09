@@ -2,6 +2,7 @@
 #define MIGRATION_GAUSS_HIT_FINDER_WIRE_SERIALIZATION_HPP
 
 #include "copied_from_larsoft_minor_edits/Wire.h"
+
 #include <fstream>
 #include <optional>
 #include <string>

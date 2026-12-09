@@ -1,5 +1,14 @@
 // See README.md for some general comments about this example.
 
+#include "find_hits_with_gaussians_design1.hpp"
+
+#include "copied_from_larsoft_minor_edits/ICandidateHitFinder.h"
+#include "copied_from_larsoft_minor_edits/RawTypes.h"  // raw::ChannelID_t
+#include "copied_from_larsoft_minor_edits/geo_types.h" // geo::View_t, geo::SignalType, geo::WireID
+#include "gaus.hpp"
+
+#include <tbb/parallel_for.h>
+
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -11,14 +20,6 @@
 #include <numbers>
 #include <numeric>
 #include <string>
-
-#include "tbb/parallel_for.h"
-
-#include "copied_from_larsoft_minor_edits/ICandidateHitFinder.h"
-#include "copied_from_larsoft_minor_edits/RawTypes.h"  // raw::ChannelID_t
-#include "copied_from_larsoft_minor_edits/geo_types.h" // geo::View_t, geo::SignalType, geo::WireID
-#include "find_hits_with_gaussians_design1.hpp"
-#include "gaus.hpp"
 
 namespace examples {
 

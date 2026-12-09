@@ -1,8 +1,9 @@
+#include "cand_hit_standard.hpp"
+
+#include "copied_from_larsoft_minor_edits/sparse_vector.h"
+
 #include <algorithm>
 #include <iterator>
-
-#include "cand_hit_standard.hpp"
-#include "copied_from_larsoft_minor_edits/sparse_vector.h"
 
 namespace examples {
 

@@ -5,10 +5,11 @@
 // comparing the output of the phlex version GausHitFinder
 // with the output of the art version of GausHitFinder.
 
-#include <algorithm>
+#include "print_hits_to_file.hpp"
+
 #include <fmt/os.h>
 
-#include "print_hits_to_file.hpp"
+#include <algorithm>
 
 namespace examples {
 

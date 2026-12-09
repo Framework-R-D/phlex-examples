@@ -1,19 +1,19 @@
 // See README.md for some general comments about this example.
 
+#include "copied_from_larsoft_minor_edits/CandHitStandard.h"
+#include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
+#include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
+#include "copied_from_larsoft_minor_edits/Wire.h"
+#include "find_hits_with_gaussians_design0.hpp"
+
+#include <phlex/module.hpp>
+
 #include <iostream>
 #include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include "copied_from_larsoft_minor_edits/CandHitStandard.h"
-#include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
-#include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
-#include "copied_from_larsoft_minor_edits/Wire.h"
-
-#include "find_hits_with_gaussians_design0.hpp"
-#include "phlex/module.hpp"
 
 using namespace phlex;
 

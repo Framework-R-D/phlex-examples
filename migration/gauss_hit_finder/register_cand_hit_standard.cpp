@@ -5,15 +5,15 @@
 //
 // See README.md for some general comments about this example.
 
+#include "cand_hit_standard.hpp"
+
+#include <phlex/concurrency.hpp>
+#include <phlex/configuration.hpp>
+#include <phlex/core/product_selector.hpp>
+#include <phlex/module.hpp>
+
 #include <string>
 #include <vector>
-
-#include "phlex/concurrency.hpp"
-#include "phlex/configuration.hpp"
-#include "phlex/core/product_selector.hpp"
-#include "phlex/module.hpp"
-
-#include "cand_hit_standard.hpp"
 
 using namespace phlex;
 

@@ -3,14 +3,14 @@
 //
 // See README.md for some general comments about this example.
 
-#include <string>
-
-#include "phlex/concurrency.hpp"
-#include "phlex/configuration.hpp"
-#include "phlex/core/product_selector.hpp"
-#include "phlex/module.hpp"
-
 #include "find_hits_with_gaussians_design5.hpp"
+
+#include <phlex/concurrency.hpp>
+#include <phlex/configuration.hpp>
+#include <phlex/core/product_selector.hpp>
+#include <phlex/module.hpp>
+
+#include <string>
 
 using namespace phlex;
 
