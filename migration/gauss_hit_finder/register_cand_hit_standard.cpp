@@ -6,6 +6,7 @@
 // See README.md for some general comments about this example.
 
 #include "cand_hit_standard.hpp"
+#include "wire_roi_data.hpp"
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>

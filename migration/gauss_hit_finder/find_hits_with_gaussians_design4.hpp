@@ -66,7 +66,7 @@ namespace examples {
 
     const_iterator initial_value() const;
     bool predicate(const_iterator current) const;
-    std::pair<const_iterator, recob::Wire> unfold(const_iterator current) const;
+    static std::pair<const_iterator, recob::Wire> unfold(const_iterator current);
 
   private:
     const_iterator begin_;
@@ -82,12 +82,13 @@ namespace examples {
 
     using state_type = std::size_t; // index into signalROI ranges
 
-    state_type initial_value() const;
+    static state_type initial_value();
     bool predicate(state_type current) const;
     std::pair<state_type, wire_roi_data> unfold(state_type current) const;
 
   private:
-    recob::Wire const& wire_;
+    // The unfold object is intentionally non-assignable.
+    recob::Wire const& wire_; // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
     std::size_t n_ranges_;
   };
 

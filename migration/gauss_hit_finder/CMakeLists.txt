@@ -19,13 +19,19 @@ add_library(
   wire_serialization.cpp
   print_hits_to_file.cpp
 )
+target_include_directories(
+  find_hits_with_gaussians PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
+)
 target_link_libraries(find_hits_with_gaussians PRIVATE TBB::tbb fmt::fmt)
 
 add_library(waveform_helper SHARED waveform_helper.cpp)
+target_include_directories(waveform_helper PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>")
 
 add_library(cand_hit_standard SHARED cand_hit_standard.cpp)
+target_include_directories(cand_hit_standard PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>")
 
 add_library(cand_hit_derivative SHARED cand_hit_derivative.cpp)
+target_include_directories(cand_hit_derivative PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>")
 target_link_libraries(cand_hit_derivative PRIVATE waveform_helper)
 
 # Register providers for data products

@@ -1,6 +1,9 @@
 #include "my_geometry.hpp"
 
+#include <phlex/model/data_cell_index.hpp>
 #include <phlex/source.hpp>
+
+#include <string>
 
 PHLEX_REGISTER_PROVIDERS(s, config)
 {

@@ -1,9 +1,111 @@
 #include "wire_serialization.hpp"
 
+#include "copied_from_larsoft_minor_edits/RawTypes.h"
+#include "copied_from_larsoft_minor_edits/Wire.h"
+#include "copied_from_larsoft_minor_edits/geo_types.h"
 #include "copied_from_larsoft_minor_edits/sparse_vector.h"
 
-#include <algorithm>
+#include <cstddef>
+#include <fstream>
+#include <ios>
+#include <istream>
+#include <iterator>
+#include <limits>
+#include <optional>
+#include <ostream>
 #include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include <vector>
+
+namespace {
+  template <typename T>
+    requires std::is_trivially_copyable_v<T>
+  std::ostream& write_binary(std::ostream& out, T const& value)
+  {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Binary I/O accesses object bytes.
+    return out.write(reinterpret_cast<char const*>(&value), sizeof(value));
+  }
+
+  template <typename T>
+    requires(std::is_trivially_copyable_v<T> && !std::is_const_v<T>)
+  std::istream& read_binary(std::istream& in, T& value)
+  {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Binary I/O accesses object bytes.
+    return in.read(reinterpret_cast<char*>(&value), sizeof(value));
+  }
+
+  bool read_range(std::istream& in, lar::sparse_vector<float>& signal_roi)
+  {
+    size_t offset = 0;
+    size_t last = 0;
+    read_binary(in, offset);
+    read_binary(in, last);
+    if (!in) {
+      return false;
+    }
+
+    size_t num_values = 0;
+    read_binary(in, num_values);
+    if (!in) {
+      return false;
+    }
+
+    if (std::cmp_greater(num_values, std::numeric_limits<std::streamsize>::max() / sizeof(float))) {
+      return false;
+    }
+    std::vector<float> values(num_values);
+    if (num_values > 0) {
+      auto const bytes = static_cast<std::streamsize>(num_values * sizeof(float));
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Binary I/O accesses object bytes.
+      in.read(reinterpret_cast<char*>(values.data()), bytes);
+      if (!in) {
+        return false;
+      }
+    }
+
+    signal_roi.add_range(offset, values);
+    return true;
+  }
+
+  std::optional<recob::Wire> read_wire(std::istream& in)
+  {
+    raw::ChannelID_t channel = 0;
+    read_binary(in, channel);
+    if (!in) {
+      return std::nullopt;
+    }
+
+    geo::View_t view = geo::kUnknown;
+    read_binary(in, view);
+    if (!in) {
+      return std::nullopt;
+    }
+
+    size_t nominal_size = 0;
+    read_binary(in, nominal_size);
+    if (!in) {
+      return std::nullopt;
+    }
+
+    size_t num_ranges = 0;
+    read_binary(in, num_ranges);
+    if (!in) {
+      return std::nullopt;
+    }
+
+    lar::sparse_vector<float> signal_roi;
+    signal_roi.resize(nominal_size);
+    for (size_t i = 0; i < num_ranges; ++i) {
+      if (!read_range(in, signal_roi)) {
+        return std::nullopt;
+      }
+    }
+
+    return recob::Wire(std::move(signal_roi), channel, view);
+  }
+}
 
 bool write_wires_to_file(std::vector<recob::Wire> const& wires, std::string const& filename)
 {
@@ -13,44 +115,50 @@ bool write_wires_to_file(std::vector<recob::Wire> const& wires, std::string cons
   }
 
   // Write number of wires
-  size_t num_wires = wires.size();
-  out.write(reinterpret_cast<char const*>(&num_wires), sizeof(num_wires));
+  size_t const num_wires = wires.size();
+  write_binary(out, num_wires);
 
   for (auto const& wire : wires) {
     // Write channel ID
-    raw::ChannelID_t channel = wire.Channel();
-    out.write(reinterpret_cast<char const*>(&channel), sizeof(channel));
+    raw::ChannelID_t const channel = wire.Channel();
+    write_binary(out, channel);
 
     // Write view
-    geo::View_t view = wire.View();
-    out.write(reinterpret_cast<char const*>(&view), sizeof(view));
+    geo::View_t const view = wire.View();
+    write_binary(out, view);
 
     // Write sparse vector data
     auto const& signal_roi = wire.SignalROI();
-    size_t nominal_size = signal_roi.size();
-    out.write(reinterpret_cast<char const*>(&nominal_size), sizeof(nominal_size));
+    size_t const nominal_size = signal_roi.size();
+    write_binary(out, nominal_size);
 
     // Write number of ranges
-    size_t num_ranges = std::distance(signal_roi.begin_range(), signal_roi.end_range());
-    out.write(reinterpret_cast<char const*>(&num_ranges), sizeof(num_ranges));
+    size_t const num_ranges = std::distance(signal_roi.begin_range(), signal_roi.end_range());
+    write_binary(out, num_ranges);
 
     // Write each range
     for (auto range_it = signal_roi.begin_range(); range_it != signal_roi.end_range(); ++range_it) {
       // Write range offset and last
-      size_t offset = range_it->begin_index();
-      size_t last = range_it->end_index();
-      out.write(reinterpret_cast<char const*>(&offset), sizeof(offset));
-      out.write(reinterpret_cast<char const*>(&last), sizeof(last));
+      size_t const offset = range_it->begin_index();
+      size_t const last = range_it->end_index();
+      write_binary(out, offset);
+      write_binary(out, last);
 
       // Write number of values
-      size_t num_values = range_it->size();
-      out.write(reinterpret_cast<char const*>(&num_values), sizeof(num_values));
+      size_t const num_values = range_it->size();
+      write_binary(out, num_values);
 
       // Write values
       if (num_values > 0) {
+        if (std::cmp_greater(num_values,
+                             std::numeric_limits<std::streamsize>::max() / sizeof(float))) {
+          return false;
+        }
         // Create a temporary vector to hold the values
         std::vector<float> values(range_it->begin(), range_it->end());
-        out.write(reinterpret_cast<char const*>(values.data()), num_values * sizeof(float));
+        auto const bytes = static_cast<std::streamsize>(num_values * sizeof(float));
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Binary I/O accesses object bytes.
+        out.write(reinterpret_cast<char const*>(values.data()), bytes);
       }
     }
   }
@@ -68,71 +176,20 @@ std::optional<std::vector<recob::Wire>> read_wires_from_file(std::string const& 
   std::vector<recob::Wire> wires;
 
   // Read number of wires
-  size_t num_wires;
-  in.read(reinterpret_cast<char*>(&num_wires), sizeof(num_wires));
-  if (!in)
+  size_t num_wires = 0;
+  read_binary(in, num_wires);
+  if (!in) {
     return std::nullopt;
+  }
 
   wires.reserve(num_wires);
 
   for (size_t i = 0; i < num_wires; ++i) {
-    // Read channel ID
-    raw::ChannelID_t channel;
-    in.read(reinterpret_cast<char*>(&channel), sizeof(channel));
-    if (!in)
+    auto wire = read_wire(in);
+    if (!wire) {
       return std::nullopt;
-
-    // Read view
-    geo::View_t view;
-    in.read(reinterpret_cast<char*>(&view), sizeof(view));
-    if (!in)
-      return std::nullopt;
-
-    // Read sparse vector data
-    size_t nominal_size;
-    in.read(reinterpret_cast<char*>(&nominal_size), sizeof(nominal_size));
-    if (!in)
-      return std::nullopt;
-
-    // Read number of ranges
-    size_t num_ranges;
-    in.read(reinterpret_cast<char*>(&num_ranges), sizeof(num_ranges));
-    if (!in)
-      return std::nullopt;
-
-    // Create sparse vector
-    lar::sparse_vector<float> signal_roi;
-    signal_roi.resize(nominal_size);
-
-    // Read each range
-    for (size_t j = 0; j < num_ranges; ++j) {
-      // Read range offset and last
-      size_t offset, last;
-      in.read(reinterpret_cast<char*>(&offset), sizeof(offset));
-      in.read(reinterpret_cast<char*>(&last), sizeof(last));
-      if (!in)
-        return std::nullopt;
-
-      // Read number of values
-      size_t num_values;
-      in.read(reinterpret_cast<char*>(&num_values), sizeof(num_values));
-      if (!in)
-        return std::nullopt;
-
-      // Read values
-      std::vector<float> values(num_values);
-      if (num_values > 0) {
-        in.read(reinterpret_cast<char*>(values.data()), num_values * sizeof(float));
-        if (!in)
-          return std::nullopt;
-      }
-
-      // Add range to sparse vector
-      signal_roi.add_range(offset, values);
     }
-
-    // Create wire
-    wires.emplace_back(std::move(signal_roi), channel, view);
+    wires.push_back(std::move(*wire));
   }
   return wires;
 }

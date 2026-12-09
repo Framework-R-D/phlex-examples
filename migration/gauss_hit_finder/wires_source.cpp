@@ -5,7 +5,7 @@
 #include <phlex/model/data_cell_index.hpp>
 #include <phlex/source.hpp>
 
-#include <exception>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -25,7 +25,8 @@ PHLEX_REGISTER_PROVIDERS(m, config)
 
   m.provide("provide_wires",
             [](data_cell_index const& id) -> std::vector<recob::Wire> {
-              std::string filename = std::string("wires_") + std::to_string(id.number()) + ".dat";
+              std::string const filename =
+                std::string("wires_") + std::to_string(id.number()) + ".dat";
 
               if (auto wires = read_wires_from_file(filename)) {
                 return *wires;
