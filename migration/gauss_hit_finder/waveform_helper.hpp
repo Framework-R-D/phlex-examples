@@ -15,17 +15,14 @@
 #include <cstddef>
 #include <vector>
 
-namespace examples {
+namespace examples::waveform_helper {
 
-  namespace waveform_helper {
+  template <std::floating_point T>
+  std::vector<T> first_derivatives(std::vector<T> const& input);
 
-    template <std::floating_point T>
-    std::vector<T> first_derivatives(std::vector<T> const& input);
+  template <std::floating_point T>
+  std::vector<T> triangle_smooth(std::vector<T> const& input, std::size_t lowest_bin = 0);
 
-    template <std::floating_point T>
-    std::vector<T> triangle_smooth(std::vector<T> const& input, std::size_t lowest_bin = 0);
+} // namespace examples::waveform_helper
 
-  } // namespace waveform_helper
-
-} // namespace examples
 #endif // MIGRATION_GAUSS_HIT_FINDER_WAVEFORM_HELPER_HPP

@@ -28,7 +28,9 @@ add_compile_options(-Wall -Wpedantic -Werror)
 # Proxies for framework-agnostic experiment libraries
 # N.B. The specified library type should be SHARED.
 add_library(my_add SHARED my_add.cpp)
+target_include_directories(my_add PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>")
 add_library(my_geometry SHARED my_geometry.cpp)
+target_include_directories(my_geometry PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>")
 
 # Register providers for data products
 add_library(numbers_source MODULE numbers_source.cpp)
