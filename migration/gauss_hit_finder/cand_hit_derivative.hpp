@@ -14,11 +14,11 @@
 // If this is actually used, then some more testing should be
 // done and then this comment can be deleted...
 
-#include <cstddef>
-#include <vector>
-
 #include "hit_candidate.hpp"
 #include "wire_roi_data.hpp"
+
+#include <cstddef>
+#include <vector>
 
 namespace examples {
 

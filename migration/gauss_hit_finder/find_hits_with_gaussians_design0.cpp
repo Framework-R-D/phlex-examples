@@ -1,5 +1,13 @@
 // See README.md for some general comments about this example.
 
+#include "find_hits_with_gaussians_design0.hpp"
+
+#include "copied_from_larsoft_minor_edits/ICandidateHitFinder.h"
+#include "gaus.hpp"
+
+#include <tbb/concurrent_vector.h>
+#include <tbb/parallel_for.h>
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -10,13 +18,6 @@
 #include <numbers>
 #include <numeric>
 #include <utility>
-
-#include "tbb/concurrent_vector.h"
-#include "tbb/parallel_for.h"
-
-#include "copied_from_larsoft_minor_edits/ICandidateHitFinder.h"
-#include "find_hits_with_gaussians_design0.hpp"
-#include "gaus.hpp"
 
 namespace examples {
   std::vector<recob::Hit> find_hits_with_gaussians_design0(
@@ -279,8 +280,8 @@ namespace examples {
                 float peakWidthErr = peakParams.peakSigmaError;
 
                 // ### Charge ###
-                float charge =
-                  chargeFunc(peakMean, peakAmp, peakWidth, cfg.area_norms_vec.at(plane), startT, endT);
+                float charge = chargeFunc(
+                  peakMean, peakAmp, peakWidth, cfg.area_norms_vec.at(plane), startT, endT);
                 float chargeErr = std::sqrt(std::numbers::pi) *
                                   (peakAmpErr * peakWidthErr + peakWidthErr * peakAmpErr);
 

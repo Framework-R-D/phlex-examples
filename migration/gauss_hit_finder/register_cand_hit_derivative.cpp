@@ -5,15 +5,15 @@
 //
 // See README.md for some general comments about this example.
 
+#include "cand_hit_derivative.hpp"
+
+#include <phlex/concurrency.hpp>
+#include <phlex/configuration.hpp>
+#include <phlex/core/product_selector.hpp>
+#include <phlex/module.hpp>
+
 #include <cstddef>
 #include <string>
-
-#include "phlex/concurrency.hpp"
-#include "phlex/configuration.hpp"
-#include "phlex/core/product_selector.hpp"
-#include "phlex/module.hpp"
-
-#include "cand_hit_derivative.hpp"
 
 using namespace phlex;
 

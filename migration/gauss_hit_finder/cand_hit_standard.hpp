@@ -6,11 +6,11 @@
 /// \author T. Usher
 ////////////////////////////////////////////////////////////////////////
 
-#include <cstddef>
-#include <vector>
-
 #include "hit_candidate.hpp"
 #include "wire_roi_data.hpp"
+
+#include <cstddef>
+#include <vector>
 
 namespace examples {
 

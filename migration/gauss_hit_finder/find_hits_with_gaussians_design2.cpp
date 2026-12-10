@@ -1,5 +1,12 @@
 // See README.md for some general comments about this example.
 
+#include "find_hits_with_gaussians_design2.hpp"
+
+#include "copied_from_larsoft_minor_edits/ICandidateHitFinder.h"
+#include "copied_from_larsoft_minor_edits/RawTypes.h"  // raw::ChannelID_t
+#include "copied_from_larsoft_minor_edits/geo_types.h" // geo::View_t, geo::SignalType, geo::WireID
+#include "gaus.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -10,12 +17,6 @@
 #include <numbers>
 #include <numeric>
 #include <string>
-
-#include "copied_from_larsoft_minor_edits/ICandidateHitFinder.h"
-#include "copied_from_larsoft_minor_edits/RawTypes.h"  // raw::ChannelID_t
-#include "copied_from_larsoft_minor_edits/geo_types.h" // geo::View_t, geo::SignalType, geo::WireID
-#include "find_hits_with_gaussians_design2.hpp"
-#include "gaus.hpp"
 
 namespace examples {
 

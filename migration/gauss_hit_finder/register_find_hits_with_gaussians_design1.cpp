@@ -1,22 +1,22 @@
 // See README.md for some general comments about this example.
 
+#include "copied_from_larsoft_minor_edits/CandHitStandard.h"
+#include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
+#include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
+#include "copied_from_larsoft_minor_edits/Wire.h"
+#include "find_hits_with_gaussians_design1.hpp"
+
+#include <phlex/concurrency.hpp>
+#include <phlex/configuration.hpp>
+#include <phlex/core/product_selector.hpp>
+#include <phlex/module.hpp>
+
 #include <iostream>
 #include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
-
-#include "phlex/concurrency.hpp"
-#include "phlex/configuration.hpp"
-#include "phlex/core/product_selector.hpp"
-#include "phlex/module.hpp"
-
-#include "copied_from_larsoft_minor_edits/CandHitStandard.h"
-#include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
-#include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
-#include "copied_from_larsoft_minor_edits/Wire.h"
-#include "find_hits_with_gaussians_design1.hpp"
 
 using namespace phlex;
 

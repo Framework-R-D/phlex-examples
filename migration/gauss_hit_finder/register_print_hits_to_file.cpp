@@ -1,16 +1,15 @@
 // See README.md for some general comments about this example.
 
+#include "copied_from_larsoft_minor_edits/Hit.h"
+#include "print_hits_to_file.hpp"
+
+#include <phlex/concurrency.hpp>
+#include <phlex/configuration.hpp>
+#include <phlex/core/product_selector.hpp>
+#include <phlex/module.hpp>
+
 #include <string>
 #include <vector>
-
-#include "copied_from_larsoft_minor_edits/Hit.h"
-
-#include "phlex/concurrency.hpp"
-#include "phlex/configuration.hpp"
-#include "phlex/core/product_selector.hpp"
-#include "phlex/module.hpp"
-
-#include "print_hits_to_file.hpp"
 
 using namespace phlex;
 

@@ -1,9 +1,11 @@
 #include "my_add.hpp"
 #include "my_geometry.hpp"
 
-#include "phlex/module.hpp"
+#include <phlex/core/product_selector.hpp>
+#include <phlex/module.hpp>
 
 #include <cassert>
+#include <string>
 
 namespace {
   // An algorithm that uses a data product from the job and another from a different layer
