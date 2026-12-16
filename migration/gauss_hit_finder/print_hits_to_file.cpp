@@ -7,9 +7,13 @@
 
 #include "print_hits_to_file.hpp"
 
+#include "copied_from_larsoft_minor_edits/Hit.h"
+
 #include <fmt/os.h>
 
 #include <algorithm>
+#include <string>
+#include <vector>
 
 namespace examples {
 
@@ -25,7 +29,7 @@ namespace examples {
     // the output from the art version of GausHitFinder. The parallel_for
     // loops and unfold-transform-fold execution map both scramble the
     // order and make comparisons difficult.
-    std::sort(hits.begin(), hits.end(), [](recob::Hit const& a, recob::Hit const& b) {
+    std::ranges::sort(hits, [](recob::Hit const& a, recob::Hit const& b) {
       if (a.PeakTime() != b.PeakTime()) {
         return a.PeakTime() < b.PeakTime();
       }
@@ -38,7 +42,7 @@ namespace examples {
       return a.EndTick() < b.EndTick();
     });
 
-    std::string filename = filename_prefix + "_" + std::to_string(cell_id) + ".txt";
+    std::string const filename = filename_prefix + "_" + std::to_string(cell_id) + ".txt";
     auto file = fmt::output_file(filename);
     file.print("Contents of a std::vector<recob::Hit>\n\n");
 

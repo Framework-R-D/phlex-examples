@@ -33,7 +33,7 @@
 #include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
 #include "copied_from_larsoft_minor_edits/Wire.h"
 
-#include <tbb/concurrent_vector.h>
+#include <oneapi/tbb/concurrent_vector.h>
 
 #include <cstddef>
 #include <memory>
@@ -55,7 +55,7 @@ namespace examples {
 
     bool predicate(const_iterator current) const;
 
-    std::pair<const_iterator, recob::Wire> unfold(const_iterator current) const;
+    static std::pair<const_iterator, recob::Wire> unfold(const_iterator current);
 
   private:
     const_iterator begin_;

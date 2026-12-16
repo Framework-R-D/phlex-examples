@@ -12,10 +12,11 @@ namespace examples {
       double maximum;
     };
 
-    explicit geometry(std::string const& geometry_name);
+    explicit geometry(std::string geometry_name);
 
     std::string const& name() const noexcept;
 
+    // Keep these as instance methods to demonstrate algorithms consuming geometry objects.
     linear_bounds x_bounds() const;
     linear_bounds y_bounds() const;
     linear_bounds z_bounds() const;

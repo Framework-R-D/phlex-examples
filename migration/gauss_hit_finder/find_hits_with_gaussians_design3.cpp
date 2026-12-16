@@ -2,19 +2,29 @@
 
 #include "find_hits_with_gaussians_design3.hpp"
 
-#include "copied_from_larsoft_minor_edits/RawTypes.h"  // raw::ChannelID_t
+#include "copied_from_larsoft_minor_edits/Hit.h"
+#include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
+#include "copied_from_larsoft_minor_edits/IPeakFitter.h"
+#include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
+#include "copied_from_larsoft_minor_edits/RawTypes.h" // raw::ChannelID_t
+#include "copied_from_larsoft_minor_edits/Wire.h"
 #include "copied_from_larsoft_minor_edits/geo_types.h" // geo::View_t, geo::SignalType, geo::WireID
 #include "gaus.hpp"
+#include "hit_candidate.hpp"
 #include "legacy_hit_candidates.hpp"
+#include "wire_roi_data.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <functional>
 #include <iostream>
 #include <iterator>
 #include <limits>
 #include <numbers>
 #include <numeric>
+#include <utility>
+#include <vector>
 
 namespace examples {
 
@@ -27,7 +37,7 @@ namespace examples {
   {
     // Probably eventually delete the following line
     // (or convert to logging utility)
-    std::cout << "Finding hits with Gaussians (design 3)." << std::endl;
+    std::cout << "Finding hits with Gaussians (design 3)." << '\n';
   }
 
   unfold_wire_vector_design3::const_iterator unfold_wire_vector_design3::initial_value() const
@@ -41,7 +51,7 @@ namespace examples {
   }
 
   std::pair<unfold_wire_vector_design3::const_iterator, recob::Wire>
-  unfold_wire_vector_design3::unfold(const_iterator current) const
+  unfold_wire_vector_design3::unfold(const_iterator current)
   {
     recob::Wire const& wire = *current;
     // Note this copies the Wire object.
@@ -59,7 +69,7 @@ namespace examples {
   {
   }
 
-  unfold_wire_design3::state_type unfold_wire_design3::initial_value() const { return 0; }
+  unfold_wire_design3::state_type unfold_wire_design3::initial_value() { return 0; }
 
   bool unfold_wire_design3::predicate(state_type current) const { return current < n_ranges_; }
 
@@ -76,10 +86,12 @@ namespace examples {
     //   std::vector<geo::WireID> wids = wireReadoutGeom.ChannelToWire(channel);
     //   geo::WireID wid = wids[0];
     //   plane = wid.Plane;
-    geo::PlaneID::PlaneID_t plane = 0;
+    geo::PlaneID::PlaneID_t const plane = 0;
 
-    wire_roi_data data{
-      signalROI.range(current), wire_.Channel(), static_cast<int>(wire_.View()), plane};
+    wire_roi_data data{.range = signalROI.range(current),
+                       .channel = wire_.Channel(),
+                       .view = static_cast<int>(wire_.View()),
+                       .plane = plane};
     return std::make_pair(current + 1, std::move(data));
   }
 
@@ -93,6 +105,7 @@ namespace examples {
   // the upstream cand_hit_standard transform.
   // ---------------------------------------------------------------
 
+  // NOLINTNEXTLINE(readability-function-size)
   std::vector<recob::Hit> find_hits_with_gaussians_design3(
     find_hits_with_gaussians_design3_cfg const& cfg,
     wire_roi_data const& roi_data,
@@ -118,7 +131,7 @@ namespace examples {
     //##############################################
     //### Alternative is to integrate over pulse ###
     //##############################################
-    if (cfg.area_method == 0)
+    if (cfg.area_method == 0) {
       chargeFunc = [](double peakMean,
                       double peakAmp,
                       double peakWidth,
@@ -126,20 +139,22 @@ namespace examples {
                       int low,
                       int hi) {
         double charge(0);
-        for (int sigPos = low; sigPos < hi; sigPos++)
+        for (int sigPos = low; sigPos < hi; sigPos++) {
           charge += peakAmp * Gaus(sigPos, peakMean, peakWidth, false);
+        }
         return charge;
       };
+    }
 
     // --- Setting Channel Number and Signal type ---
 
-    raw::ChannelID_t channel = roi_data.channel;
-    geo::PlaneID::PlaneID_t plane = roi_data.plane;
+    raw::ChannelID_t const channel = roi_data.channel;
+    geo::PlaneID::PlaneID_t const plane = roi_data.plane;
 
     auto const& range = roi_data.range;
 
     // ROI start time
-    raw::TDCtick_t roiFirstBinTick = range.begin_index();
+    auto const roiFirstBinTick = static_cast<raw::TDCtick_t>(range.begin_index());
 
     // ###########################################################
     // ### Merged hit candidates were computed by the upstream  ###
@@ -151,14 +166,15 @@ namespace examples {
     // #######################################################
 
     for (auto const& mergedCands : merged_candidates) {
-      int startT = mergedCands.front().start_tick;
-      int endT = mergedCands.back().stop_tick;
+      auto const startT = static_cast<int>(mergedCands.front().start_tick);
+      auto const endT = static_cast<int>(mergedCands.back().stop_tick);
 
       // ### Putting in a protection in case things went wrong ###
       // ### In the end, this primarily catches the case where ###
       // ### a fake pulse is at the start of the ROI           ###
-      if (endT - startT < 5)
+      if (endT - startT < 5) {
         continue;
+      }
 
       // Convert to legacy type for PeakFitterMrqdt
       auto const legacyCands = to_legacy_candidates(mergedCands);
@@ -168,7 +184,7 @@ namespace examples {
       // #######################################################
 
       // === Setting The Number Of Gaussians to try ===
-      int nGausForFit = mergedCands.size();
+      int nGausForFit = static_cast<int>(mergedCands.size());
 
       // ##################################################
       // ### Calling the function for fitting Gaussians ###
@@ -209,8 +225,9 @@ namespace examples {
           longPulseWidth = (endT - startT) / nHitsThisPulse;
         }
 
-        if (nHitsThisPulse * longPulseWidth < endT - startT)
+        if (nHitsThisPulse * longPulseWidth < endT - startT) {
           nHitsThisPulse++;
+        }
 
         int firstTick = startT;
         int lastTick = std::min(firstTick + longPulseWidth, endT);
@@ -222,21 +239,21 @@ namespace examples {
 
         for (int hitIdx = 0; hitIdx < nHitsThisPulse; hitIdx++) {
           // This hit parameters
-          double ROIsumADC =
+          double const ROIsumADC =
             std::accumulate(range.begin() + firstTick, range.begin() + lastTick, 0.);
-          double peakSigma = (lastTick - firstTick) / 3.;  // Set the width...
-          double peakAmp = 0.3989 * ROIsumADC / peakSigma; // Use gaussian formulation
-          double peakMean = (firstTick + lastTick) / 2.;
+          double const peakSigma = (lastTick - firstTick) / 3.;  // Set the width...
+          double const peakAmp = 0.3989 * ROIsumADC / peakSigma; // Use gaussian formulation
+          double const peakMean = (firstTick + lastTick) / 2.;
 
           // Store hit params
-          examples::IPeakFitter::PeakFitParams_t peakParams;
+          examples::IPeakFitter::PeakFitParams_t peakParams{};
 
-          peakParams.peakCenter = peakMean;
-          peakParams.peakCenterError = 0.1 * peakMean;
-          peakParams.peakSigma = peakSigma;
-          peakParams.peakSigmaError = 0.1 * peakSigma;
-          peakParams.peakAmplitude = peakAmp;
-          peakParams.peakAmplitudeError = 0.1 * peakAmp;
+          peakParams.peakCenter = static_cast<float>(peakMean);
+          peakParams.peakCenterError = static_cast<float>(0.1 * peakMean);
+          peakParams.peakSigma = static_cast<float>(peakSigma);
+          peakParams.peakSigmaError = static_cast<float>(0.1 * peakSigma);
+          peakParams.peakAmplitude = static_cast<float>(peakAmp);
+          peakParams.peakAmplitudeError = static_cast<float>(0.1 * peakAmp);
 
           peakParamsVec.push_back(peakParams);
 
@@ -259,14 +276,14 @@ namespace examples {
       float prevpeak(0);
       float nextpeakSig(0);
       float prevpeakSig(0);
-      float nsigmaADC(2.0);
+      float const nsigmaADC(2.0);
       float newright(0);
       float newleft(0);
       for (auto const& peakParams : peakParamsVec) {
         // Extract values for this hit
-        float peakAmp = peakParams.peakAmplitude;
-        float peakMean = peakParams.peakCenter;
-        float peakWidth = peakParams.peakSigma;
+        float const peakAmp = peakParams.peakAmplitude;
+        float const peakMean = peakParams.peakCenter;
+        float const peakWidth = peakParams.peakSigma;
 
         //std::cout<<" ans hits "<<numHits<<" gaus "<<nGausForFit<<std::endl;
 
@@ -293,86 +310,93 @@ namespace examples {
         // Place one bit of protection here
         if (std::isnan(peakAmp)) {
           std::cout << "**** hit peak amplitude is a nan! Channel: " << channel
-                    << ", start tick: " << startT << std::endl;
+                    << ", start tick: " << startT << '\n';
           continue;
         }
 
         // Extract errors
-        float peakAmpErr = peakParams.peakAmplitudeError;
-        float peakMeanErr = peakParams.peakCenterError;
-        float peakWidthErr = peakParams.peakSigmaError;
+        float const peakAmpErr = peakParams.peakAmplitudeError;
+        float const peakMeanErr = peakParams.peakCenterError;
+        float const peakWidthErr = peakParams.peakSigmaError;
 
         // ### Charge ###
-        float charge =
-          chargeFunc(peakMean, peakAmp, peakWidth, cfg.area_norms_vec.at(plane), startT, endT);
+        auto const charge = static_cast<float>(
+          chargeFunc(peakMean, peakAmp, peakWidth, cfg.area_norms_vec.at(plane), startT, endT));
 
-        float chargeErr =
-          std::sqrt(std::numbers::pi) * (peakAmpErr * peakWidthErr + peakWidthErr * peakAmpErr);
+        auto const chargeErr =
+          static_cast<float>(std::sqrt(std::numbers::pi) *
+                             ((peakAmpErr * peakWidthErr) + (peakWidthErr * peakAmpErr)));
 
         // ### limits for getting sums
-        std::vector<float>::const_iterator sumStartItr = range.begin() + startT;
-        std::vector<float>::const_iterator sumEndItr = range.begin() + endT;
+        auto const sumStartItr = range.begin() + startT;
+        auto const sumEndItr = range.begin() + endT;
 
         //### limits for the sum of the Hit based on the gaussian peak and sigma
-        std::vector<float>::const_iterator HitsumStartItr =
-          range.begin() + peakMean - nsigmaADC * peakWidth;
-        std::vector<float>::const_iterator HitsumEndItr =
-          range.begin() + peakMean + nsigmaADC * peakWidth;
+        auto HitsumStartItr = range.begin() + static_cast<std::ptrdiff_t>(peakMean) -
+                              static_cast<std::ptrdiff_t>(nsigmaADC * peakWidth);
+        auto HitsumEndItr = range.begin() + static_cast<std::ptrdiff_t>(peakMean) +
+                            static_cast<std::ptrdiff_t>(nsigmaADC * peakWidth);
 
         if (nGausForFit > 1) {
           if (numHits > 0) {
-            if ((peakMean - nsigmaADC * peakWidth) < (prevpeak + nsigmaADC * prevpeakSig)) {
-              float difPeak = peakMean - prevpeak;
-              float weightpeak = prevpeakSig / (prevpeakSig + peakWidth);
-              HitsumStartItr = range.begin() + prevpeak + difPeak * weightpeak;
-              newleft = prevpeak + difPeak * weightpeak;
+            if ((peakMean - (nsigmaADC * peakWidth)) < (prevpeak + (nsigmaADC * prevpeakSig))) {
+              float const difPeak = peakMean - prevpeak;
+              float const weightpeak = prevpeakSig / (prevpeakSig + peakWidth);
+              HitsumStartItr = range.begin() + static_cast<std::ptrdiff_t>(prevpeak) +
+                               static_cast<std::ptrdiff_t>(difPeak * weightpeak);
+              newleft = prevpeak + (difPeak * weightpeak);
             }
           }
 
           if (numHits < nGausForFit - 1) {
-            if ((peakMean + nsigmaADC * peakWidth) > (nextpeak - nsigmaADC * nextpeakSig)) {
-              float difPeak = nextpeak - peakMean;
-              float weightpeak = peakWidth / (nextpeakSig + peakWidth);
-              HitsumEndItr = range.begin() + peakMean + difPeak * weightpeak;
-              newright = peakMean + difPeak * weightpeak;
+            if ((peakMean + (nsigmaADC * peakWidth)) > (nextpeak - (nsigmaADC * nextpeakSig))) {
+              float const difPeak = nextpeak - peakMean;
+              float const weightpeak = peakWidth / (nextpeakSig + peakWidth);
+              HitsumEndItr = range.begin() + static_cast<std::ptrdiff_t>(peakMean) +
+                             static_cast<std::ptrdiff_t>(difPeak * weightpeak);
+              newright = peakMean + (difPeak * weightpeak);
             }
           }
         }
 
         //protection to avoid negative ranges
-        if (newright - newleft < 0)
+        if (newright - newleft < 0) {
           continue;
+        }
 
         //avoid ranges out of ROI if it happens
-        if (HitsumStartItr < sumStartItr)
+        if (HitsumStartItr < sumStartItr) {
           HitsumStartItr = sumStartItr;
+        }
 
-        if (HitsumEndItr > sumEndItr)
+        if (HitsumEndItr > sumEndItr) {
           HitsumEndItr = sumEndItr;
+        }
 
-        if (HitsumStartItr > HitsumEndItr)
+        if (HitsumStartItr > HitsumEndItr) {
           continue;
+        }
 
         // ### Sum of ADC counts
-        double ROIsumADC = std::accumulate(sumStartItr, sumEndItr, 0.);
-        double HitsumADC = std::accumulate(HitsumStartItr, HitsumEndItr, 0.);
+        double const ROIsumADC = std::accumulate(sumStartItr, sumEndItr, 0.);
+        double const HitsumADC = std::accumulate(HitsumStartItr, HitsumEndItr, 0.);
 
-        recob::Hit hit(
+        recob::Hit const hit(
           roi_data.channel,
           startT + roiFirstBinTick,
           endT + roiFirstBinTick,
-          peakMean + roiFirstBinTick,
+          peakMean + static_cast<float>(roiFirstBinTick),
           peakMeanErr,
           peakWidth,
           peakAmp,
           peakAmpErr,
-          ROIsumADC,
-          HitsumADC,
+          static_cast<float>(ROIsumADC),
+          static_cast<float>(HitsumADC),
           charge,
           chargeErr,
-          nGausForFit,
-          numHits,
-          chi2PerNDF,
+          static_cast<short>(nGausForFit),
+          static_cast<short>(numHits),
+          static_cast<float>(chi2PerNDF),
           NDF,
           static_cast<geo::View_t>(roi_data.view),
           // Geometry system for Phlex is not yet implemented,
@@ -384,11 +408,12 @@ namespace examples {
           geo::WireID());
         // wid);
 
-        if (cfg.filter_hits)
+        if (cfg.filter_hits) {
           filteredHitVec.push_back(hit);
+        }
 
         // This loop will store ALL hits
-        hitstruct_vec.push_back(std::move(hit));
+        hitstruct_vec.push_back(hit);
 
         numHits++;
       } // <---End loop over gaussians
@@ -405,15 +430,15 @@ namespace examples {
         // Sort in ascending peak height
         // (I believe the preceding comment is incorrect. The sort below
         // is in descending order of peak height, not ascending.)
-        std::sort(
-          filteredHitVec.begin(), filteredHitVec.end(), [](auto const& left, auto const& right) {
-            return left.PeakAmplitude() > right.PeakAmplitude();
-          });
+        std::ranges::sort(filteredHitVec, [](auto const& left, auto const& right) {
+          return left.PeakAmplitude() > right.PeakAmplitude();
+        });
 
         // Reject if the first hit fails the PH/wid cuts
         if (filteredHitVec.front().PeakAmplitude() < cfg.pulse_height_cuts.at(plane) ||
-            filteredHitVec.front().RMS() < cfg.pulse_width_cuts.at(plane))
+            filteredHitVec.front().RMS() < cfg.pulse_width_cuts.at(plane)) {
           filteredHitVec.clear();
+        }
 
         // Now check other hits in the snippet
         if (filteredHitVec.size() > 1) {
@@ -423,20 +448,20 @@ namespace examples {
           // Find where the pulse heights drop below threshold
           float threshold(cfg.pulse_ratio_cuts.at(plane));
 
-          std::vector<recob::Hit>::iterator smallHitItr = std::find_if(
-            filteredHitVec.begin(), filteredHitVec.end(), [largestPH, threshold](auto const& hit) {
+          auto const smallHitItr =
+            std::ranges::find_if(filteredHitVec, [largestPH, threshold](auto const& hit) {
               return hit.PeakAmplitude() < 8. && hit.PeakAmplitude() / largestPH < threshold;
             });
 
           // Shrink to fit
-          if (smallHitItr != filteredHitVec.end())
+          if (smallHitItr != filteredHitVec.end()) {
             filteredHitVec.resize(std::distance(filteredHitVec.begin(), smallHitItr));
+          }
 
           // Resort in time order
-          std::sort(
-            filteredHitVec.begin(), filteredHitVec.end(), [](auto const& left, auto const& right) {
-              return left.PeakTime() < right.PeakTime();
-            });
+          std::ranges::sort(filteredHitVec, [](auto const& left, auto const& right) {
+            return left.PeakTime() < right.PeakTime();
+          });
         }
 
         // Copy the hits we want to keep to the filtered hit collection
@@ -450,9 +475,8 @@ namespace examples {
 
     if (cfg.filter_hits) {
       return filthitstruct_vec;
-    } else {
-      return hitstruct_vec;
     }
+    return hitstruct_vec;
   }
 
   // ---------------------------------------------------------------

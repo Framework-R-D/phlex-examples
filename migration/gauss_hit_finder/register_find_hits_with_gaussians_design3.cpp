@@ -6,8 +6,9 @@
 #include "cand_hit_standard.hpp"
 #include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
 #include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
-#include "copied_from_larsoft_minor_edits/Wire.h"
 #include "find_hits_with_gaussians_design3.hpp"
+#include "hit_candidate.hpp"
+#include "wire_roi_data.hpp"
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
@@ -21,7 +22,7 @@
 using namespace phlex;
 
 namespace {
-  examples::find_hits_with_gaussians_design3_cfg main_cfg(configuration config)
+  examples::find_hits_with_gaussians_design3_cfg main_cfg(configuration const& config)
   {
     return {.filter_hits = config.get<bool>("filter_hits"),
             .long_max_hits_vec = config.get<std::vector<int>>("long_max_hits_vec"),
@@ -35,7 +36,7 @@ namespace {
             .pulse_ratio_cuts = config.get<std::vector<float>>("pulse_ratio_cuts")};
   }
 
-  std::shared_ptr<examples::PeakFitterMrqdt> make_peak_fitter_mrqdt(configuration config)
+  std::shared_ptr<examples::PeakFitterMrqdt> make_peak_fitter_mrqdt(configuration const& config)
   {
     auto fitter_config = config.get<configuration>("peak_fitter_mrqdt_config");
     return std::make_shared<examples::PeakFitterMrqdt>(
@@ -45,7 +46,7 @@ namespace {
                                    .fAmpRange = fitter_config.get<double>("peak_amp_range")});
   }
 
-  std::shared_ptr<examples::HitFilterAlg> make_hit_filter_alg(configuration config)
+  std::shared_ptr<examples::HitFilterAlg> make_hit_filter_alg(configuration const& config)
   {
     auto filter_config = config.get<configuration>("hit_filter_alg_config");
     return std::make_shared<examples::HitFilterAlg>(examples::HitFilterAlgCfg{

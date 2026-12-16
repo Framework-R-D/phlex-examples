@@ -16,12 +16,12 @@ namespace examples {
   // ---------------------------------------------------------------
   struct wire_roi_data {
     recob::Wire::RegionsOfInterest_t::datarange_t range;
-    raw::ChannelID_t channel;
+    raw::ChannelID_t channel{};
     // Currently it is not possible to pass an enum between
     // phlex nodes, so we use int as the type for now instead
     // of geo::View_t.
-    int view;
-    geo::PlaneID::PlaneID_t plane;
+    int view{};
+    geo::PlaneID::PlaneID_t plane{};
   };
 
 } // namespace examples

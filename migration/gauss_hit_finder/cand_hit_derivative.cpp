@@ -5,12 +5,16 @@
 
 #include "cand_hit_derivative.hpp"
 
+#include "hit_candidate.hpp"
 #include "waveform_helper.hpp"
+#include "wire_roi_data.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <iterator>
 #include <utility>
+#include <vector>
 
 namespace examples {
 
@@ -24,8 +28,9 @@ namespace examples {
 
       // We are at a maximum so we search forward until we find the lowest negative point
       while ((last_itr + 1) != stop_itr) {
-        if (*(last_itr + 1) > *last_itr)
+        if (*(last_itr + 1) > *last_itr) {
           break;
+        }
         last_itr++;
       }
 
@@ -41,8 +46,9 @@ namespace examples {
       if (std::distance(start_itr, min_itr) > 0) {
         // Loop backward over ticks looking for the waveform to start decreasing
         while ((last_itr - 1) != start_itr) {
-          if (*(last_itr - 1) < *last_itr)
+          if (*(last_itr - 1) < *last_itr) {
             break;
+          }
           last_itr--;
         }
       }
@@ -63,8 +69,9 @@ namespace examples {
 
         while (loop_itr != start_itr) {
           // Cross zero, encounter a minimum, or an inflection point
-          if (*loop_itr < 0. || !(*loop_itr < *last_itr))
+          if (*loop_itr < 0. || !(*loop_itr < *last_itr)) {
             break;
+          }
           last_itr = loop_itr--;
         }
       } else {
@@ -85,8 +92,9 @@ namespace examples {
 
         while (loop_itr != stop_itr) {
           // Crossed zero coming from a minimum, or encountered a maximum
-          if (*loop_itr > 0. || !(*loop_itr > *last_itr))
+          if (*loop_itr > 0. || !(*loop_itr > *last_itr)) {
             break;
+          }
           last_itr = loop_itr++;
         }
       }
@@ -121,15 +129,16 @@ namespace examples {
 
       // Reset the hit height from the input waveform
       for (auto& hc : hit_candidates) {
-        std::size_t center_idx = hc.hit_center;
+        auto const center_idx = static_cast<std::size_t>(hc.hit_center);
         hc.hit_height = waveform.at(center_idx);
       }
 
       merge_hit_candidate_vec merged_hit_candidates;
 
       // If no hits then nothing to do
-      if (hit_candidates.empty())
+      if (hit_candidates.empty()) {
         return merged_hit_candidates;
+      }
 
       // Group hits that "touch" so they can be part of a common fit
       hit_candidate_vec grouped_hit_candidates;
@@ -151,8 +160,9 @@ namespace examples {
       }
 
       // Check end condition
-      if (!grouped_hit_candidates.empty())
+      if (!grouped_hit_candidates.empty()) {
         merged_hit_candidates.emplace_back(grouped_hit_candidates);
+      }
 
       return merged_hit_candidates;
     }
@@ -176,25 +186,26 @@ namespace examples {
       auto [min_itr, max_itr] = std::minmax_element(start, stop);
 
       // Use the larger of the two as the starting point and recover the nearest max or min
-      if (std::fabs(*max_itr) > std::fabs(*min_itr))
+      if (std::fabs(*max_itr) > std::fabs(*min_itr)) {
         min_itr = find_nearest_min(max_itr, stop);
-      else
+      } else {
         max_itr = find_nearest_max(min_itr, start);
+      }
 
-      int delta_ticks = std::distance(max_itr, min_itr);
-      float range = *max_itr - *min_itr;
+      auto const delta_ticks = std::distance(max_itr, min_itr);
+      float const range = *max_itr - *min_itr;
 
       // At some point small rolling oscillations on the waveform need to be ignored...
       if (delta_ticks >= delta_ticks_threshold && range > delta_peak_threshold) {
         // Back up to find zero crossing — starting point of candidate hit
         // and endpoint of the pre sub-waveform to search next
         auto new_end_itr = find_start_tick(max_itr, start);
-        int start_tick = std::distance(start, new_end_itr);
+        auto const start_tick = std::distance(start, new_end_itr);
 
         // Go forward to find zero crossing — end point of candidate hit
         // and starting point for the post sub-waveform to search
         auto new_start_itr = find_stop_tick(min_itr, stop);
-        int stop_tick = std::distance(start, new_start_itr);
+        auto const stop_tick = std::distance(start, new_start_itr);
 
         // Find hits in the section of the waveform leading up to this candidate hit
         if (start_tick > delta_ticks_threshold) {
@@ -217,17 +228,18 @@ namespace examples {
         }
 
         // Create a new hit candidate and store away
-        hit_candidate new_hit_candidate;
+        hit_candidate new_hit_candidate{};
 
         auto peak_itr = std::min_element(max_itr, min_itr, [](auto const& left, auto const& right) {
           return std::fabs(left) < std::fabs(right);
         });
 
         // Check balance
-        if (2 * std::distance(peak_itr, min_itr) < std::distance(max_itr, peak_itr))
+        if (2 * std::distance(peak_itr, min_itr) < std::distance(max_itr, peak_itr)) {
           peak_itr--;
-        else if (2 * std::distance(max_itr, peak_itr) < std::distance(peak_itr, min_itr))
+        } else if (2 * std::distance(max_itr, peak_itr) < std::distance(peak_itr, min_itr)) {
           peak_itr++;
+        }
 
         new_hit_candidate.start_tick = roi_start_tick + start_tick;
         new_hit_candidate.stop_tick = roi_start_tick + stop_tick;
@@ -235,12 +247,13 @@ namespace examples {
         new_hit_candidate.min_tick = roi_start_tick + std::distance(start, min_itr);
         new_hit_candidate.max_derivative = max_itr != stop ? *max_itr : 0.;
         new_hit_candidate.min_derivative = min_itr != stop ? *min_itr : 0.;
-        new_hit_candidate.hit_center = roi_start_tick + std::distance(start, peak_itr) + 0.5;
+        new_hit_candidate.hit_center =
+          static_cast<float>(roi_start_tick + std::distance(start, peak_itr)) + 0.5f;
         new_hit_candidate.hit_sigma =
-          0.5 * float(new_hit_candidate.min_tick - new_hit_candidate.max_tick);
+          0.5f * static_cast<float>(new_hit_candidate.min_tick - new_hit_candidate.max_tick);
         new_hit_candidate.hit_height =
           new_hit_candidate.hit_sigma *
-          (new_hit_candidate.max_derivative - new_hit_candidate.min_derivative) / 1.2130;
+          (new_hit_candidate.max_derivative - new_hit_candidate.min_derivative) / 1.2130f;
 
         hit_candidates.push_back(new_hit_candidate);
 

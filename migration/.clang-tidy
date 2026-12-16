@@ -1,0 +1,4 @@
+---
+InheritParentConfig: true
+# Much of this code was inherited from LArSoft; preserve its naming conventions.
+Checks: '-readability-identifier-naming'

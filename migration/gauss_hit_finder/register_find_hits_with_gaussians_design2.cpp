@@ -3,8 +3,8 @@
 #include "copied_from_larsoft_minor_edits/CandHitStandard.h"
 #include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
 #include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
-#include "copied_from_larsoft_minor_edits/Wire.h"
 #include "find_hits_with_gaussians_design2.hpp"
+#include "wire_roi_data.hpp"
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
@@ -21,7 +21,7 @@
 using namespace phlex;
 
 namespace {
-  examples::find_hits_with_gaussians_design2_cfg main_cfg(configuration config)
+  examples::find_hits_with_gaussians_design2_cfg main_cfg(configuration const& config)
   {
     return {.filter_hits = config.get<bool>("filter_hits"),
             .long_max_hits_vec = config.get<std::vector<int>>("long_max_hits_vec"),
@@ -36,7 +36,7 @@ namespace {
   }
 
   std::vector<std::shared_ptr<examples::CandHitStandard>> make_cand_hit_standard_vec(
-    configuration config)
+    configuration const& config)
   {
     auto finder_configs = config.get<configuration>("cand_hit_standard_configs");
     std::vector<std::shared_ptr<examples::CandHitStandard>> result(finder_configs.keys().size());
@@ -44,11 +44,10 @@ namespace {
       auto finder_config = finder_configs.get<configuration>(key);
       auto hit_finder = std::make_shared<examples::CandHitStandard>(
         examples::CandHitStandardCfg{.fRoiThreshold = finder_config.get<float>("roiThreshold")});
-      unsigned int plane = finder_config.get<unsigned int>("Plane");
+      auto const plane = finder_config.get<unsigned int>("Plane");
       if (plane >= result.size()) {
         std::cerr << "Error: plane number " << plane
-                  << " is out of range for cand_hit_standard_vec of size " << result.size()
-                  << std::endl;
+                  << " is out of range for cand_hit_standard_vec of size " << result.size() << '\n';
         throw std::runtime_error("Invalid plane number");
       }
       result[plane] = std::move(hit_finder);
@@ -56,7 +55,7 @@ namespace {
     return result;
   }
 
-  std::shared_ptr<examples::PeakFitterMrqdt> make_peak_fitter_mrqdt(configuration config)
+  std::shared_ptr<examples::PeakFitterMrqdt> make_peak_fitter_mrqdt(configuration const& config)
   {
     auto fitter_config = config.get<configuration>("peak_fitter_mrqdt_config");
     return std::make_shared<examples::PeakFitterMrqdt>(
@@ -66,7 +65,7 @@ namespace {
                                    .fAmpRange = fitter_config.get<double>("peak_amp_range")});
   }
 
-  std::shared_ptr<examples::HitFilterAlg> make_hit_filter_alg(configuration config)
+  std::shared_ptr<examples::HitFilterAlg> make_hit_filter_alg(configuration const& config)
   {
     auto filter_config = config.get<configuration>("hit_filter_alg_config");
     return std::make_shared<examples::HitFilterAlg>(examples::HitFilterAlgCfg{
