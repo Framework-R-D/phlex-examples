@@ -2,10 +2,12 @@
 #include "my_geometry.hpp"
 
 #include <phlex/core/product_selector.hpp>
+#include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
 
 #include <cassert>
 #include <string>
+#include <string_view>
 
 namespace {
   // An algorithm that uses a data product from the job and another from a different layer
@@ -23,6 +25,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
   using namespace phlex;
 
   auto const layer = config.get<std::string>("layer");
+  auto const module_label = config.get<std::string_view>("module_label");
 
   m.transform("add", examples::add, concurrency::unlimited)
     .input_family(product_selector{.creator = "input", .layer = layer, .suffix = "i"},
@@ -31,5 +34,6 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
 
   m.observe("verify", verify_sum, concurrency::unlimited)
     .input_family(product_selector{.creator = "input", .layer = "job"},
-                  product_selector{.creator = "add", .layer = layer});
+                  product_selector{.creator = experimental::node_name::create(module_label, "add"),
+                                   .layer = layer});
 }

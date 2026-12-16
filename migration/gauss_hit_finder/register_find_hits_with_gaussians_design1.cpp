@@ -9,12 +9,14 @@
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
 #include <phlex/core/product_selector.hpp>
+#include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
 
 #include <iostream>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -77,6 +79,10 @@ namespace {
 
 PHLEX_REGISTER_ALGORITHMS(m, config)
 {
+  auto const module_label = config.get<std::string_view>("module_label");
+  auto const local_creator = [module_label](std::string_view algorithm) {
+    return experimental::node_name::create(module_label, algorithm);
+  };
   auto const unfold_input_layer = config.get<std::string>("unfold_input_layer");
   auto const unfold_output_layer = config.get<std::string>("unfold_output_layer");
 
@@ -98,12 +104,12 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
      },
      concurrency::unlimited)
     .input_family(
-      product_selector{.creator = "unfold_wire_vector_design1", .layer = unfold_output_layer});
+      {.creator = local_creator("unfold_wire_vector_design1"), .layer = unfold_output_layer});
 
   m.fold("fold_hits_into_vector_design1",
          examples::fold_hits_into_vector_design1,
          concurrency::serial,
          unfold_input_layer)
-    .input_family(product_selector{.creator = "find_hits_with_gaussians_design1",
-                                   .layer = unfold_output_layer});
+    .input_family(
+      {.creator = local_creator("find_hits_with_gaussians_design1"), .layer = unfold_output_layer});
 }

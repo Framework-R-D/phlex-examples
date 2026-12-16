@@ -57,7 +57,7 @@
     },
     print_hits_to_file_cpp: {
       cpp: 'print_hits_to_file_hof',
-      creator: 'find_hits_with_gaussians_design0',
+      creator: 'find_hits_with_gaussians_cpp:find_hits_with_gaussians_design0',
       layer: 'spill',
       filename_prefix: 'hits_design0',
     },

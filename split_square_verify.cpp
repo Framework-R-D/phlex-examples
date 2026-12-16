@@ -1,7 +1,10 @@
+#include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
 
 #include <cassert>
 #include <cstddef>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -31,6 +34,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
 
   auto const parent_layer = config.get<std::string>("parent_layer");
   auto const child_layer = config.get<std::string>("child_layer");
+  auto const module_label = config.get<std::string_view>("module_label");
 
   m.unfold<VectorSplitter>("split",
                            &VectorSplitter::predicate,
@@ -42,10 +46,14 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
 
   m.transform(
      "square", [](int n) { return n * n; }, concurrency::unlimited)
-    .input_family(product_selector{.creator = "split", .layer = child_layer, .suffix = "number"})
+    .input_family({.creator = experimental::node_name::create(module_label, "split"),
+                   .layer = child_layer,
+                   .suffix = "number"})
     .output_product_suffixes("squared");
 
   m.observe(
      "verify", [](int sq) { assert(sq >= 0); }, concurrency::unlimited)
-    .input_family(product_selector{.creator = "square", .layer = child_layer, .suffix = "squared"});
+    .input_family({.creator = experimental::node_name::create(module_label, "square"),
+                   .layer = child_layer,
+                   .suffix = "squared"});
 }

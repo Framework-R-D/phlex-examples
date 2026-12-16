@@ -12,10 +12,12 @@
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
 #include <phlex/core/product_selector.hpp>
+#include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using namespace phlex;
@@ -56,6 +58,10 @@ namespace {
 
 PHLEX_REGISTER_ALGORITHMS(m, config)
 {
+  auto const module_label = config.get<std::string_view>("module_label");
+  auto const local_creator = [module_label](std::string_view algorithm) {
+    return experimental::node_name::create(module_label, algorithm);
+  };
   auto const vector_of_wires_layer = config.get<std::string>("vector_of_wires_layer");
   auto const wire_layer = config.get<std::string>("wire_layer");
   auto const roi_layer = config.get<std::string>("roi_layer");
@@ -79,7 +85,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
                                           &examples::unfold_wire_design3::unfold,
                                           roi_layer,
                                           concurrency::unlimited)
-    .input_family(product_selector{.creator = "unfold_wire_vector_design3", .layer = wire_layer});
+    .input_family({.creator = local_creator("unfold_wire_vector_design3"), .layer = wire_layer});
 
   // ---------------------------------------------------------------
   // Candidate hit finding:  wire_roi_data -> merge_hit_candidate_vec
@@ -91,7 +97,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
        return examples::cand_hit_standard::find_and_merge_hit_candidates(roi_data, roi_threshold);
      },
      concurrency::unlimited)
-    .input_family(product_selector{.creator = "unfold_wire_design3", .layer = roi_layer});
+    .input_family({.creator = local_creator("unfold_wire_design3"), .layer = roi_layer});
 
   // ---------------------------------------------------------------
   // Transform:  processes pre-computed merged hit candidates
@@ -110,15 +116,16 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
          cfg, roi_data, merged_candidates, *peak_fitter_mrqdt, *hit_filter_alg);
      },
      concurrency::unlimited)
-    .input_family(product_selector{.creator = "unfold_wire_design3", .layer = roi_layer},
-                  product_selector{.creator = "cand_hit_standard", .layer = roi_layer});
+    .input_family(
+      product_selector{.creator = local_creator("unfold_wire_design3"), .layer = roi_layer},
+      product_selector{.creator = local_creator("cand_hit_standard"), .layer = roi_layer});
 
   // ---------------------------------------------------------------
   // Inner fold:  roi -> wire  (collects hits from ROIs of one wire)
   // ---------------------------------------------------------------
   m.fold("fold_roi_hits_design3", examples::fold_roi_hits_design3, concurrency::serial, wire_layer)
     .input_family(
-      product_selector{.creator = "find_hits_with_gaussians_design3", .layer = roi_layer});
+      {.creator = local_creator("find_hits_with_gaussians_design3"), .layer = roi_layer});
 
   // ---------------------------------------------------------------
   // Outer fold:  wire -> spill  (collects hits from all wires)
@@ -127,5 +134,5 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
          examples::fold_hits_into_vector_design3,
          concurrency::serial,
          vector_of_wires_layer)
-    .input_family(product_selector{.creator = "fold_roi_hits_design3", .layer = wire_layer});
+    .input_family({.creator = local_creator("fold_roi_hits_design3"), .layer = wire_layer});
 }
