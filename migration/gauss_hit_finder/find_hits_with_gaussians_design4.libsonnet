@@ -2,11 +2,11 @@
   cpp: 'find_hits_with_gaussians_design4_hof',
 
   // Input: wire_roi_data
-  roi_creator: error 'find_hits_with_gaussians_design4: roi_creator must be set by the user',
+  roi_creator: 'unfold_wire_design4',
   roi_layer: 'roi',
 
   // Input: merge_hit_candidate_vec
-  cand_hit_finder: error 'find_hits_with_gaussians_design4: cand_hit_finder must be set by the user',
+  cand_hit_finder: 'cand_hit_standard',
 
   filter_hits: false,
   long_max_hits_vec: [1, 1, 1],

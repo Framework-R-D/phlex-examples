@@ -1,4 +1,3 @@
-local roi_creator = 'unfolds_design4_cpp:unfold_wire_design4';
 {
   driver: {
     cpp: 'generate_layers',
@@ -21,22 +20,17 @@ local roi_creator = 'unfolds_design4_cpp:unfold_wire_design4';
     unfolds_design4_cpp: import 'unfolds_design4.libsonnet',
 
     cand_hit_standard_cpp: (import 'cand_hit_standard.libsonnet') + {
-      roi_creator: roi_creator,
+      roi_creator: 'unfold_wire_design4',
     },
 
     find_hits_with_gaussians_design4_cpp:
-      (import 'find_hits_with_gaussians_design4.libsonnet') + {
-        roi_creator: roi_creator,
-        cand_hit_finder: 'cand_hit_standard_cpp:cand_hit_standard',
-      },
+      import 'find_hits_with_gaussians_design4.libsonnet',
 
-    folds_design4_cpp: (import 'folds_design4.libsonnet') + {
-      hits_creator: 'find_hits_with_gaussians_design4_cpp:find_hits_with_gaussians_design4',
-    },
+    folds_design4_cpp: import 'folds_design4.libsonnet',
 
     print_hits_to_file_cpp:
       (import 'print_hits_to_file.libsonnet') + {
-        creator: 'folds_design4_cpp:fold_hits_into_vector_design4',
+        creator: 'fold_hits_into_vector_design4',
         filename_prefix: 'hits_design4',
       },
   },
