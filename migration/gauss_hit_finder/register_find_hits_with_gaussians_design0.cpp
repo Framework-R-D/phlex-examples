@@ -8,7 +8,6 @@
 
 #include <phlex/configuration.hpp>
 #include <phlex/module.hpp>
-#include <phlex/product_selector.hpp>
 
 #include <iostream>
 #include <memory>
@@ -87,6 +86,6 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
          cfg, wires, cand_hit_standard_vec, *peak_fitter_mrqdt, *hit_filter_alg);
      },
      concurrency::unlimited)
-    .input_family(product_selector{.creator = "wires", .layer = layer, .suffix = ""})
+    .input_family({.creator = "wires", .layer = layer, .suffix = ""})
     .output_product_suffixes("hits");
 }

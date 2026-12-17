@@ -76,7 +76,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
                                                  wire_layer,
                                                  concurrency::unlimited)
     .input_family(
-      product_selector{.creator = "wires", .layer = vector_of_wires_layer, .suffix = ""});
+      {.creator = "wires", .layer = vector_of_wires_layer, .suffix = ""});
 
   // ---------------------------------------------------------------
   // Inner unfold:  wire -> roi
