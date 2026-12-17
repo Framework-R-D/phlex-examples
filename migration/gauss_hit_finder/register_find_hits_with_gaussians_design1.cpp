@@ -8,7 +8,6 @@
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
-#include <phlex/core/product_selector.hpp>
 #include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
 
@@ -90,7 +89,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
                                                  &examples::unfold_wire_vector_design1::unfold,
                                                  unfold_output_layer,
                                                  concurrency::unlimited)
-    .input_family(product_selector{.creator = "wires", .layer = unfold_input_layer, .suffix = ""});
+    .input_family({.creator = "wires", .layer = unfold_input_layer, .suffix = ""});
 
   m.transform(
      "find_hits_with_gaussians_design1",

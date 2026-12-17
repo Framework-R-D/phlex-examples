@@ -10,7 +10,6 @@
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
-#include <phlex/core/product_selector.hpp>
 #include <phlex/module.hpp>
 
 #include <cstddef>
@@ -35,5 +34,5 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
        return examples::cand_hit_derivative::find_and_merge_hit_candidates(cfg, roi_data);
      },
      concurrency::unlimited)
-    .input_family(product_selector{.creator = roi_creator, .layer = roi_layer});
+    .input_family({.creator = roi_creator, .layer = roi_layer});
 }

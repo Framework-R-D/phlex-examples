@@ -7,7 +7,6 @@
 #include "find_hits_with_gaussians_design0.hpp"
 
 #include <phlex/configuration.hpp>
-#include <phlex/core/product_selector.hpp>
 #include <phlex/module.hpp>
 
 #include <iostream>
@@ -87,6 +86,6 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
          cfg, wires, cand_hit_standard_vec, *peak_fitter_mrqdt, *hit_filter_alg);
      },
      concurrency::unlimited)
-    .input_family(product_selector{.creator = "wires", .layer = layer, .suffix = ""})
+    .input_family({.creator = "wires", .layer = layer, .suffix = ""})
     .output_product_suffixes("hits");
 }

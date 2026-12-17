@@ -7,7 +7,6 @@
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
-#include <phlex/core/product_selector.hpp>
 #include <phlex/module.hpp>
 
 #include <string>
@@ -29,5 +28,5 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
                                                 roi_layer,
                                                 concurrency::unlimited)
     .input_family(
-      product_selector{.creator = wires_creator, .layer = vector_of_wires_layer, .suffix = ""});
+      {.creator = wires_creator, .layer = vector_of_wires_layer, .suffix = ""});
 }

@@ -12,9 +12,9 @@
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
-#include <phlex/core/product_selector.hpp>
 #include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
+#include <phlex/product_selector.hpp>
 
 #include <memory>
 #include <string>
@@ -76,7 +76,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
                                                  wire_layer,
                                                  concurrency::unlimited)
     .input_family(
-      product_selector{.creator = "wires", .layer = vector_of_wires_layer, .suffix = ""});
+      {.creator = "wires", .layer = vector_of_wires_layer, .suffix = ""});
 
   // ---------------------------------------------------------------
   // Inner unfold:  wire -> roi

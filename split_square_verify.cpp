@@ -1,4 +1,3 @@
-#include <phlex/core/product_selector.hpp>
 #include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
 
@@ -46,7 +45,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
                             &vector_splitter::unfold,
                             child_layer,
                             concurrency::unlimited)
-    .input_family(product_selector{.creator = "input", .layer = parent_layer, .suffix = "numbers"})
+    .input_family({.creator = "input", .layer = parent_layer, .suffix = "numbers"})
     .output_product_suffixes("number");
 
   m.transform(

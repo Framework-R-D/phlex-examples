@@ -1,9 +1,9 @@
 #include "my_add.hpp"
 #include "my_geometry.hpp"
 
-#include <phlex/core/product_selector.hpp>
 #include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
+#include <phlex/product_selector.hpp>
 
 #include <cassert>
 #include <string>
