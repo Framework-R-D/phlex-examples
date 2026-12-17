@@ -6,7 +6,6 @@
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
-#include <phlex/core/product_selector.hpp>
 #include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
 

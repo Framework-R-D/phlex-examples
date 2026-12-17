@@ -6,8 +6,8 @@
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
-#include <phlex/core/product_selector.hpp>
 #include <phlex/module.hpp>
+#include <phlex/product_selector.hpp>
 
 #include <string>
 

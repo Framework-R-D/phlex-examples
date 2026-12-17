@@ -1,6 +1,6 @@
 #include "my_geometry.hpp"
 
-#include <phlex/model/data_cell_index.hpp>
+#include <phlex/data_cell_index.hpp>
 #include <phlex/source.hpp>
 
 #include <string>

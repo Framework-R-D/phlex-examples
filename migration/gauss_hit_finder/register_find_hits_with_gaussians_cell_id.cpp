@@ -1,5 +1,5 @@
 #include <phlex/configuration.hpp>
-#include <phlex/model/data_cell_index.hpp>
+#include <phlex/data_cell_index.hpp>
 #include <phlex/source.hpp>
 
 #include <stdexcept>

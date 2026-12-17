@@ -7,8 +7,8 @@
 #include "find_hits_with_gaussians_design0.hpp"
 
 #include <phlex/configuration.hpp>
-#include <phlex/core/product_selector.hpp>
 #include <phlex/module.hpp>
+#include <phlex/product_selector.hpp>
 
 #include <iostream>
 #include <memory>
