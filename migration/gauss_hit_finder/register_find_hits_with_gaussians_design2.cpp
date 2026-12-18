@@ -8,8 +8,8 @@
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
-#include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
+#include <phlex/node_name.hpp>
 
 #include <iostream>
 #include <memory>
@@ -79,7 +79,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
 {
   auto const module_label = config.get<std::string_view>("module_label");
   auto const local_creator = [module_label](std::string_view algorithm) {
-    return experimental::node_name::create(module_label, algorithm);
+    return node_name::create(module_label, algorithm);
   };
   auto const vector_of_wires_layer = config.get<std::string>("vector_of_wires_layer");
   auto const wire_layer = config.get<std::string>("wire_layer");
@@ -93,8 +93,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
                                                  &examples::unfold_wire_vector_design2::unfold,
                                                  wire_layer,
                                                  concurrency::unlimited)
-    .input_family(
-      {.creator = "wires", .layer = vector_of_wires_layer, .suffix = ""});
+    .input_family({.creator = "wires", .layer = vector_of_wires_layer, .suffix = ""});
 
   // ---------------------------------------------------------------
   // Inner unfold:  wire -> roi

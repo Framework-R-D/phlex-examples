@@ -1,8 +1,8 @@
 #include "my_add.hpp"
 #include "my_geometry.hpp"
 
-#include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
+#include <phlex/node_name.hpp>
 #include <phlex/product_selector.hpp>
 
 #include <cassert>
@@ -33,7 +33,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
     .output_product_suffixes("sum");
 
   m.observe("verify", verify_sum, concurrency::unlimited)
-    .input_family(product_selector{.creator = "input", .layer = "job"},
-                  product_selector{.creator = experimental::node_name::create(module_label, "add"),
-                                   .layer = layer});
+    .input_family(
+      product_selector{.creator = "input", .layer = "job"},
+      product_selector{.creator = node_name::create(module_label, "add"), .layer = layer});
 }

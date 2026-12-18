@@ -6,8 +6,8 @@
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
-#include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
+#include <phlex/node_name.hpp>
 
 #include <string>
 #include <string_view>
@@ -36,6 +36,5 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
          concurrency::serial,
          vector_of_wires_layer)
     .input_family(
-      {.creator = experimental::node_name::create(module_label, "fold_roi_hits_design4"),
-       .layer = wire_layer});
+      {.creator = node_name::create(module_label, "fold_roi_hits_design4"), .layer = wire_layer});
 }

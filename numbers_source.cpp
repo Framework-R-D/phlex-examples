@@ -1,9 +1,9 @@
 #include <phlex/configuration.hpp>
 #include <phlex/data_cell_index.hpp>
+#include <phlex/identifier.hpp>
 #include <phlex/source.hpp>
 
 #include <stdexcept>
-#include <string>
 #include <utility>
 
 using namespace phlex;
@@ -20,10 +20,10 @@ namespace {
 
 PHLEX_REGISTER_PROVIDERS(m, config)
 {
-  auto const layer = config.get<std::string>("layer");
+  auto const layer = config.get<identifier>("layer");
 
   m.provide("provide_i", [](data_cell_index const& id) { return checked_number(id); })
-    .output_product("input", "i", experimental::identifier{layer});
+    .output_product("input", "i", layer);
   m.provide("provide_j", [](data_cell_index const& id) { return -checked_number(id); })
-    .output_product("input", "j", experimental::identifier{layer});
+    .output_product("input", "j", layer);
 }

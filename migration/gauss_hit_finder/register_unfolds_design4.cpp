@@ -6,8 +6,8 @@
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
-#include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
+#include <phlex/node_name.hpp>
 
 #include <string>
 #include <string_view>
@@ -39,7 +39,6 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
                                           &examples::unfold_wire_design4::unfold,
                                           roi_layer,
                                           concurrency::unlimited)
-    .input_family(
-      {.creator = experimental::node_name::create(module_label, "unfold_wire_vector_design4"),
-       .layer = wire_layer});
+    .input_family({.creator = node_name::create(module_label, "unfold_wire_vector_design4"),
+                   .layer = wire_layer});
 }

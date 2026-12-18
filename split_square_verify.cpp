@@ -1,5 +1,5 @@
-#include <phlex/model/node_name.hpp>
 #include <phlex/module.hpp>
+#include <phlex/node_name.hpp>
 
 #include <cassert>
 #include <cstddef>
@@ -50,14 +50,14 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
 
   m.transform(
      "square", [](int n) { return n * n; }, concurrency::unlimited)
-    .input_family({.creator = experimental::node_name::create(module_label, "split"),
+    .input_family({.creator = node_name::create(module_label, "split"),
                    .layer = child_layer,
                    .suffix = "number"})
     .output_product_suffixes("squared");
 
   m.observe(
      "verify", [](int sq) { assert(sq >= 0); }, concurrency::unlimited)
-    .input_family({.creator = experimental::node_name::create(module_label, "square"),
+    .input_family({.creator = node_name::create(module_label, "square"),
                    .layer = child_layer,
                    .suffix = "squared"});
 }
