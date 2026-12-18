@@ -129,7 +129,7 @@ foreach(d RANGE 5)
   add_test(
     NAME ${run_test}
     COMMAND
-      bash ${CMAKE_CURRENT_SOURCE_DIR}/run_test.sh $<TARGET_FILE:phlex>
+      bash ${CMAKE_CURRENT_SOURCE_DIR}/run_test.sh $<TARGET_FILE:phlex::phlex>
       ${CMAKE_CURRENT_SOURCE_DIR}/test_find_hits_with_gaussians_design${d}.jsonnet ${output_prefix}
     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
   )
@@ -166,7 +166,7 @@ set(run_test_deriv "GausHitFinderTestDesign4Derivatives")
 add_test(
   NAME ${run_test_deriv}
   COMMAND
-    bash ${CMAKE_CURRENT_SOURCE_DIR}/run_test.sh $<TARGET_FILE:phlex>
+    bash ${CMAKE_CURRENT_SOURCE_DIR}/run_test.sh $<TARGET_FILE:phlex::phlex>
     ${CMAKE_CURRENT_SOURCE_DIR}/test_find_hits_with_gaussians_design4_derivatives.jsonnet
     hits_design4_derivatives
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}

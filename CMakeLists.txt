@@ -21,6 +21,7 @@ find_package(TBB REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(phlex REQUIRED)
 
+enable_testing()
 add_subdirectory(migration)
 
 add_compile_options(-Wall -Wpedantic -Werror)

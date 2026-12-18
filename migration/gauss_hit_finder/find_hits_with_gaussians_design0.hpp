@@ -54,7 +54,12 @@ namespace examples {
     std::vector<float> pulse_ratio_cuts;
   };
 
-  std::vector<recob::Hit> find_hits_with_gaussians_design0(
+  struct design0_result {
+    std::vector<recob::Hit> hits;
+    std::vector<std::size_t> wire_indices;
+  };
+
+  design0_result find_hits_with_gaussians_design0(
     find_hits_with_gaussians_design0_cfg const& cfg,
     std::vector<recob::Wire> const& wires,
     std::vector<std::shared_ptr<CandHitStandard>> const& cand_hit_standard,

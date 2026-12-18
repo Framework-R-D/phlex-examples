@@ -20,7 +20,7 @@
 #include <utility>
 
 namespace examples {
-  std::vector<recob::Hit> find_hits_with_gaussians_design0(
+  design0_result find_hits_with_gaussians_design0(
     find_hits_with_gaussians_design0_cfg const& cfg,
     std::vector<recob::Wire> const& wires,
     std::vector<std::shared_ptr<CandHitStandard>> const& cand_hit_standard,
@@ -35,6 +35,7 @@ namespace examples {
     //store in a thread safe way
     struct hitstruct {
       recob::Hit hit_tbb;
+      std::size_t wire_index;
     };
 
     tbb::concurrent_vector<hitstruct> hitstruct_vec;
@@ -364,7 +365,7 @@ namespace examples {
                   filteredHitVec.push_back(hit);
 
                 // This loop will store ALL hits
-                hitstruct tmp{std::move(hit)};
+                hitstruct tmp{std::move(hit), wireIter};
                 hitstruct_vec.push_back(std::move(tmp));
 
                 numHits++;
@@ -424,7 +425,7 @@ namespace examples {
                 // Copy the hits we want to keep to the filtered hit collection
                 for (auto const& filteredHit : filteredHitVec) {
                   if (!cfg.filter_hits || hit_filter_alg.IsGoodHit(filteredHit)) {
-                    hitstruct tmp{std::move(filteredHit)};
+                    hitstruct tmp{filteredHit, wireIter};
                     filthitstruct_vec.push_back(std::move(tmp));
                   }
                 }
@@ -435,18 +436,16 @@ namespace examples {
       } //<---End looping over all the wires
     ); //end tbb parallel for
 
-    std::vector<recob::Hit> hits;
-
-    if (cfg.filter_hits) {
-      for (size_t i = 0; i < filthitstruct_vec.size(); i++) {
-        hits.emplace_back(filthitstruct_vec[i].hit_tbb);
-      }
-    } else {
-      for (size_t i = 0; i < hitstruct_vec.size(); i++) {
-        hits.emplace_back(hitstruct_vec[i].hit_tbb);
-      }
+    design0_result result;
+    auto& selected = cfg.filter_hits ? filthitstruct_vec : hitstruct_vec;
+    result.hits.reserve(selected.size());
+    result.wire_indices.reserve(selected.size());
+    // Keep the original wire index paired with each hit in the final collection order.
+    for (auto& [hit, wire_index] : selected) {
+      result.hits.push_back(std::move(hit));
+      result.wire_indices.push_back(wire_index);
     }
 
-    return hits;
+    return result;
   } // End of find_hits_with_gaussians_design0
 } // end of examples namespace

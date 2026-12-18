@@ -6,18 +6,46 @@
 #include "copied_from_larsoft_minor_edits/Wire.h"
 #include "find_hits_with_gaussians_design0.hpp"
 
+#include <phlex/core/reference_resolution.hpp>
+#include <phlex/model/association.hpp>
 #include <phlex/module.hpp>
 
 #include <iostream>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
 using namespace phlex;
 
 namespace {
+  using wires_t = std::vector<recob::Wire>;
+  using hits_t = std::vector<recob::Hit>;
+  using wire_hits_t = experimental::association<recob::Wire, recob::Hit>;
+  using resolved_wire_hits_t = experimental::resolved_association<recob::Wire, recob::Hit>;
+
+  void check_wire_hits(handle<hits_t> hits, resolved_wire_hits_t const& wire_hits)
+  {
+    if (wire_hits.size() != hits->size()) {
+      throw std::runtime_error("Expected one wire association per hit");
+    }
+    std::vector<bool> seen(hits->size());
+    for (auto const& row : wire_hits) {
+      auto const index = *row.right_token.element;
+      if (seen.at(index) or row.right.get() != &hits->at(index)) {
+        throw std::runtime_error("Wire association does not identify a distinct output hit");
+      }
+      if (row.left->Channel() != row.right->Channel()) {
+        throw std::runtime_error("Associated wire and hit have different channels");
+      }
+      seen[index] = true;
+    }
+    std::cout << "Design 0: checked " << wire_hits.size() << " wire-hit pairs in spill "
+              << hits.data_cell_index().number() << '\n';
+  }
+
   examples::find_hits_with_gaussians_design0_cfg main_cfg(configuration config)
   {
     return {.filter_hits = config.get<bool>("filter_hits"),
@@ -75,17 +103,33 @@ namespace {
 PHLEX_REGISTER_ALGORITHMS(m, config)
 {
   auto const layer = config.get<std::string>("layer");
+  product_selector const wires_selector{.creator = "wires", .layer = layer, .suffix = ""};
+  product_selector const hits_selector{
+    .creator = "find_hits_with_gaussians_design0", .layer = layer, .suffix = "hits"};
 
   m.transform(
      "find_hits_with_gaussians_design0",
      [cfg = main_cfg(config),
       cand_hit_standard_vec = make_cand_hit_standard_vec(config),
       peak_fitter_mrqdt = make_peak_fitter_mrqdt(config),
-      hit_filter_alg = make_hit_filter_alg(config)](std::vector<recob::Wire> const& wires) {
-       return examples::find_hits_with_gaussians_design0(
-         cfg, wires, cand_hit_standard_vec, *peak_fitter_mrqdt, *hit_filter_alg);
+      hit_filter_alg = make_hit_filter_alg(config)](handle<wires_t> wires) {
+       auto [hits, wire_indices] = examples::find_hits_with_gaussians_design0(
+         cfg, *wires, cand_hit_standard_vec, *peak_fitter_mrqdt, *hit_filter_alg);
+       wire_hits_t wire_hits;
+       for (std::size_t index = 0; index != wire_indices.size(); ++index) {
+         wire_hits.add(experimental::ref_to(wires, wire_indices[index]),
+                       experimental::ref<recob::Hit>::local(index));
+       }
+       return std::tuple{std::move(hits), std::move(wire_hits)};
      },
      concurrency::unlimited)
-    .input_family(product_selector{.creator = "wires", .layer = layer, .suffix = ""})
-    .output_product_suffixes("hits");
+    .input_family(wires_selector)
+    .output_product_suffixes("hits", "wire_hits");
+
+  m.observe("check_wire_hits", check_wire_hits, concurrency::serial)
+    .input_family(hits_selector,
+                  resolve<wire_hits_t>(
+                    {.creator = hits_selector.creator, .layer = layer, .suffix = "wire_hits"},
+                    wires_selector,
+                    hits_selector));
 }
