@@ -22,8 +22,10 @@ PHLEX_REGISTER_PROVIDERS(m, config)
 {
   auto const layer = config.get<identifier>("layer");
 
-  m.provide("provide_i", [](data_cell_index const& id) { return checked_number(id); })
-    .output_product("input", "i", layer);
-  m.provide("provide_j", [](data_cell_index const& id) { return -checked_number(id); })
-    .output_product("input", "j", layer);
+  m.provide([](data_cell_index const& id) { return checked_number(id); })
+    .index_family(layer)
+    .output_product("input", "i");
+  m.provide([](data_cell_index const& id) { return -checked_number(id); })
+    .index_family(layer)
+    .output_product("input", "j");
 }

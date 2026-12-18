@@ -11,10 +11,10 @@ PHLEX_REGISTER_PROVIDERS(m, config)
 {
   auto const layer = config.get<identifier>("layer");
 
-  m.provide("provide_numbers",
-            [](data_cell_index const& id) -> std::vector<int> {
-              auto const n = static_cast<int>(id.number());
-              return {n, n + 1, n + 2};
-            })
-    .output_product("input", "numbers", layer);
+  m.provide([](data_cell_index const& id) -> std::vector<int> {
+     auto const n = static_cast<int>(id.number());
+     return {n, n + 1, n + 2};
+   })
+    .index_family(layer)
+    .output_product("input", "numbers");
 }
