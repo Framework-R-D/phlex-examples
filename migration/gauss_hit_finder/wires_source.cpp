@@ -3,7 +3,6 @@
 
 #include <phlex/configuration.hpp>
 #include <phlex/data_cell_index.hpp>
-#include <phlex/identifier.hpp>
 #include <phlex/source.hpp>
 
 #include <stdexcept>
@@ -22,7 +21,7 @@ using namespace phlex;
 
 PHLEX_REGISTER_PROVIDERS(m, config)
 {
-  auto const layer = config.get<identifier>("layer");
+  auto const layer = config.get<std::string>("layer");
 
   m.provide([](data_cell_index const& id) -> std::vector<recob::Wire> {
      std::string const filename = std::string("wires_") + std::to_string(id.number()) + ".dat";
@@ -32,6 +31,6 @@ PHLEX_REGISTER_PROVIDERS(m, config)
      }
      throw std::runtime_error("Failure while reading from file: " + filename);
    })
-    .index_family(layer)
+    .index_set(layer)
     .output_product("wires", "");
 }

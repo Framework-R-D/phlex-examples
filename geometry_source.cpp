@@ -11,6 +11,6 @@ PHLEX_REGISTER_PROVIDERS(s, config)
   s.provide([geometry_name](phlex::data_cell_index const& /* job */) -> examples::geometry {
      return examples::geometry{geometry_name};
    })
-    .index_family("job")
+    .index_set("job")
     .output_product("input", "geometry");
 }

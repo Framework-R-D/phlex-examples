@@ -1,16 +1,16 @@
 #include <phlex/configuration.hpp>
 #include <phlex/data_cell_index.hpp>
-#include <phlex/identifier.hpp>
 #include <phlex/source.hpp>
 
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 using namespace phlex;
 
 PHLEX_REGISTER_PROVIDERS(m, config)
 {
-  auto const layer = config.get<identifier>("layer");
+  auto const layer = config.get<std::string>("layer");
 
   m.provide([](data_cell_index const& id) -> int {
      if (!std::in_range<int>(id.number())) {
@@ -18,6 +18,6 @@ PHLEX_REGISTER_PROVIDERS(m, config)
      }
      return static_cast<int>(id.number());
    })
-    .index_family(layer)
+    .index_set(layer)
     .output_product("cell_info", "");
 }

@@ -52,13 +52,13 @@ Registration shape:
 .. code-block:: cpp
 
    s.provide([](data_cell_index const& id) -> int { return id.number(); })
-     .index_family(layer)
+     .index_set(layer)
      .output_product("input", "i");
 
    s.provide([geometry_name](phlex::data_cell_index const& /* job */) -> examples::geometry {
       return examples::geometry{geometry_name};
     })
-     .index_family("job")
+     .index_set("job")
      .output_product("input", "geometry");
 
 *art* code that reaches outside the normal event-product flow to obtain input
@@ -290,7 +290,7 @@ and makes it available as a graph product:
       }
       throw std::runtime_error("Failure while reading from file: " + filename);
     })
-     .index_family(layer)
+     .index_set(layer)
      .output_product("wires", "");
 
 The extracted hit-finding algorithm then binds as a transform:
