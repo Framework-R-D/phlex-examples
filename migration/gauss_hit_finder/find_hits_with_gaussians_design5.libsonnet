@@ -1,5 +1,7 @@
 {
   cpp: 'find_hits_with_gaussians_design5_hof',
+  wires_creator: 'wires',
+  vector_of_wires_layer: 'spill',
 
   // Input: wire_roi_data
   roi_creator: error 'find_hits_with_gaussians_design5: roi_creator must be set by the user',

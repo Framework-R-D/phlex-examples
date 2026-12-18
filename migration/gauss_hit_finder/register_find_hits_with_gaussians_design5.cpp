@@ -8,6 +8,7 @@
 #include "copied_from_larsoft_minor_edits/HitFilterAlg.h"
 #include "copied_from_larsoft_minor_edits/PeakFitterMrqdt.h"
 #include "find_hits_with_gaussians_design5.hpp"
+#include "wire_hit_association.hpp"
 
 #include <phlex/concurrency.hpp>
 #include <phlex/configuration.hpp>
@@ -16,6 +17,8 @@
 
 #include <memory>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 using namespace phlex;
@@ -59,6 +62,8 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
   auto const roi_creator = config.get<std::string>("roi_creator");
   auto const roi_layer = config.get<std::string>("roi_layer");
   auto const cand_hit_finder = config.get<std::string>("cand_hit_finder");
+  auto const wires_layer = config.get<std::string>("vector_of_wires_layer");
+  auto const wires_creator = config.get<std::string>("wires_creator");
 
   m.transform(
      "find_hits_with_gaussians_design5",
@@ -66,11 +71,22 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
       peak_fitter_mrqdt = make_peak_fitter_mrqdt(config),
       hit_filter_alg =
         make_hit_filter_alg(config)](examples::wire_roi_data const& roi_data,
-                                     examples::merge_hit_candidate_vec const& merged_candidates) {
-       return examples::find_hits_with_gaussians_design5(
+                                     examples::merge_hit_candidate_vec const& merged_candidates,
+                                     handle<examples::wires_t> wires) {
+       auto hits = examples::find_hits_with_gaussians_design5(
          cfg, roi_data, merged_candidates, *peak_fitter_mrqdt, *hit_filter_alg);
+       examples::wire_hits_t wire_hits;
+       if (not hits.empty()) {
+         auto const wire = experimental::ref_to(wires, roi_data.wire_index);
+         for (std::size_t i = 0; i != hits.size(); ++i) {
+           wire_hits.add(wire, experimental::ref<recob::Hit>::local(i));
+         }
+       }
+       return std::tuple{std::move(hits), std::move(wire_hits)};
      },
      concurrency::unlimited)
     .input_family(product_selector{.creator = roi_creator, .layer = roi_layer},
-                  product_selector{.creator = cand_hit_finder, .layer = roi_layer});
+                  product_selector{.creator = cand_hit_finder, .layer = roi_layer},
+                  product_selector{.creator = wires_creator, .layer = wires_layer, .suffix = ""})
+    .output_product_suffixes("hits", "wire_hits");
 }

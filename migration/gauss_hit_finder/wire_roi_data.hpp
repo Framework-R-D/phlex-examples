@@ -6,6 +6,8 @@
 #include "copied_from_larsoft_minor_edits/geo_types.h"
 #include "copied_from_larsoft_minor_edits/sparse_vector.h"
 
+#include <cstddef>
+
 namespace examples {
 
   // ---------------------------------------------------------------
@@ -22,6 +24,7 @@ namespace examples {
     // of geo::View_t.
     int view;
     geo::PlaneID::PlaneID_t plane;
+    std::size_t wire_index{};
   };
 
 } // namespace examples

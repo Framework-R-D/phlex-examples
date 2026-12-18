@@ -35,6 +35,7 @@
     print_hits_to_file_cpp:
       (import 'print_hits_to_file.libsonnet') + {
         creator: 'fold_roi_hits_into_vector',
+        suffix: 'hits',
         filename_prefix: 'hits_design5',
       },
   },

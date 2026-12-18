@@ -66,8 +66,11 @@ namespace examples {
       }
       next_roi = {next_roi.first + 1, 0};
     }
-    wire_roi_data data{
-      wire.SignalROI().range(current.second), wire.Channel(), static_cast<int>(wire.View()), plane};
+    wire_roi_data data{wire.SignalROI().range(current.second),
+                       wire.Channel(),
+                       static_cast<int>(wire.View()),
+                       plane,
+                       static_cast<std::size_t>(current.first - begin_)};
     return {next_roi, std::move(data)};
   }
 
