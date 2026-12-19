@@ -41,6 +41,9 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
   auto const roi_layer = config.get<std::string>("roi_layer");
   auto const hits_creator = config.get<std::string>("hits_creator");
   auto const wires_creator = config.get<std::string>("wires_creator");
+  auto const wire_suffix = config.get<std::string>("wire_suffix", "");
+  auto const hits_suffix = config.get<std::string>("hits_suffix", "hits");
+  auto const pairs_suffix = config.get<std::string>("pairs_suffix", "wire_hits");
 
   // ---------------------------------------------------------------
   // Fold:  roi -> spill
@@ -49,15 +52,18 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
     .input_family(
       product_selector{.creator = hits_creator, .layer = roi_layer, .suffix = "hits"},
       product_selector{.creator = hits_creator, .layer = roi_layer, .suffix = "wire_hits"})
-    .output_product_suffixes("hits", "wire_hits");
+    .output_product_suffixes(hits_suffix, pairs_suffix);
 
-  product_selector const folded_hits{
-    .creator = "fold_roi_hits_into_vector", .layer = vector_of_wires_layer, .suffix = "hits"};
+  product_selector const folded_hits{.creator = "fold_roi_hits_into_vector",
+                                     .layer = vector_of_wires_layer,
+                                     .suffix = experimental::suffix_t{hits_suffix}};
   m.observe("check_folded_wire_hits", examples::check_wire_hits, concurrency::serial)
-    .input_family(
-      folded_hits,
-      resolve<examples::wire_hits_t>(
-        {.creator = folded_hits.creator, .layer = vector_of_wires_layer, .suffix = "wire_hits"},
-        {.creator = wires_creator, .layer = vector_of_wires_layer, .suffix = ""},
-        folded_hits));
+    .input_family(folded_hits,
+                  resolve<examples::wire_hits_t>({.creator = folded_hits.creator,
+                                                  .layer = vector_of_wires_layer,
+                                                  .suffix = experimental::suffix_t{pairs_suffix}},
+                                                 {.creator = wires_creator,
+                                                  .layer = vector_of_wires_layer,
+                                                  .suffix = experimental::suffix_t{wire_suffix}},
+                                                 folded_hits));
 }

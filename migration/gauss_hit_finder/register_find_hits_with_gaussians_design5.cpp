@@ -64,6 +64,7 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
   auto const cand_hit_finder = config.get<std::string>("cand_hit_finder");
   auto const wires_layer = config.get<std::string>("vector_of_wires_layer");
   auto const wires_creator = config.get<std::string>("wires_creator");
+  auto const wire_suffix = config.get<std::string>("wire_suffix", "");
 
   m.transform(
      "find_hits_with_gaussians_design5",
@@ -87,6 +88,8 @@ PHLEX_REGISTER_ALGORITHMS(m, config)
      concurrency::unlimited)
     .input_family(product_selector{.creator = roi_creator, .layer = roi_layer},
                   product_selector{.creator = cand_hit_finder, .layer = roi_layer},
-                  product_selector{.creator = wires_creator, .layer = wires_layer, .suffix = ""})
+                  product_selector{.creator = wires_creator,
+                                   .layer = wires_layer,
+                                   .suffix = experimental::suffix_t{wire_suffix}})
     .output_product_suffixes("hits", "wire_hits");
 }

@@ -78,7 +78,9 @@ namespace {
 PHLEX_REGISTER_ALGORITHMS(m, config)
 {
   auto const layer = config.get<std::string>("layer");
-  product_selector const wires_selector{.creator = "wires", .layer = layer, .suffix = ""};
+  auto const wire_suffix = config.get<std::string>("wire_suffix", "");
+  product_selector const wires_selector{
+    .creator = "wires", .layer = layer, .suffix = experimental::suffix_t{wire_suffix}};
   product_selector const hits_selector{
     .creator = "find_hits_with_gaussians_design0", .layer = layer, .suffix = "hits"};
 

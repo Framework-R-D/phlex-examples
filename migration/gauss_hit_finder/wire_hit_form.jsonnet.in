@@ -1,0 +1,76 @@
+local original = import '@original@';
+local mode = '@mode@';
+local creator = '@creator@';
+local backend = '@backend@';
+local hits = '@hits@';
+local pairs = '@pairs@';
+local outputs(path) = '../' + path;
+local wire_suffix = { wire_suffix: 'wires' };
+local overrides =
+  if '@design@' == '0' then { find_hits_with_gaussians_cpp+: wire_suffix }
+  else {
+    unfold_cpp+: wire_suffix,
+    find_hits_with_gaussians_design5_cpp+: wire_suffix,
+    fold_cpp+: wire_suffix { hits_suffix: hits, pairs_suffix: pairs },
+    print_hits_to_file_cpp+: { suffix: hits },
+  };
+local main_file = if mode == 'complete' then 'complete.root' else 'hits.root';
+local reader = {
+  cpp: 'gauss_hit_finder_form',
+  creator: creator,
+  case: mode,
+  hits_suffix: hits,
+  pairs_suffix: pairs,
+  mode: if mode == 'complete' || mode == 'split' || mode == 'foreign' then 'both' else mode,
+};
+local source(path, labels, label) = {
+  cpp: 'form_source',
+  input_file: path,
+  module_label: label,
+  stage: 'recotest',
+  products: labels,
+};
+
+if mode == 'write' then
+  original {
+    sources+: { wires_source+: { suffix: 'wires' } },
+    modules+: overrides {
+      check_form: reader { mode: 'snapshot' },
+      persist: {
+        cpp: 'form_module',
+        outputs: {
+          complete: { output_file: outputs('complete.root'), technology: backend, products: ['wires', hits, pairs] },
+          hits: { output_file: outputs('hits.root'), technology: backend, products: [hits, pairs] },
+          wires: { output_file: outputs('wires.root'), technology: backend, products: ['wires'] },
+        },
+      },
+    },
+  }
+else if mode == 'write_foreign' then
+  {
+    driver: original.driver,
+    sources: { wires_source: original.sources.wires_source { suffix: 'wires' } },
+    modules: {
+      persist: { cpp: 'form_module', output_file: outputs('foreign.root'), technology: backend, products: ['wires'] },
+      // Loading the same dictionary does not read or generate an association.
+      types: reader { mode: 'force_wires' },
+    },
+  }
+else
+  {
+    driver: original.driver,
+    sources: {
+      cell_id_source: original.sources.cell_id_source,
+      main: source(main_file, [hits, pairs] + (if mode == 'complete' then ['wires'] else []), 'stored_main'),
+      [if mode == 'split' || mode == 'foreign' then 'wires']: source(
+        if mode == 'foreign' then 'foreign.root' else 'wires.root', ['wires'], 'stored_wires'
+      ),
+    },
+    modules: {
+      check_form: reader,
+      [if mode == 'complete' || mode == 'split' || mode == 'hits' then 'print_hits']: original.modules.print_hits_to_file_cpp {
+        suffix: hits,
+        filename_prefix: 'restored_' + mode,
+      },
+    },
+  }

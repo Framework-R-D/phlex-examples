@@ -75,11 +75,101 @@ target_link_libraries(find_hits_with_gaussians_cell_id_hof PRIVATE phlex::module
 add_library(print_hits_to_file_hof MODULE register_print_hits_to_file.cpp)
 target_link_libraries(print_hits_to_file_hof PRIVATE phlex::module find_hits_with_gaussians)
 
+if(TARGET phlex::form)
+  find_package(ROOT REQUIRED COMPONENTS Core RIO)
+  add_library(gauss_hit_finder_form MODULE register_wire_hit_form.cpp)
+  target_link_libraries(
+    gauss_hit_finder_form
+    PRIVATE phlex::module phlex::form find_hits_with_gaussians ROOT::Core ROOT::RIO
+  )
+  root_generate_dictionary(
+    G__gauss_hit_finder_form
+    copied_from_larsoft_minor_edits/Hit.h
+    copied_from_larsoft_minor_edits/Wire.h
+    MODULE gauss_hit_finder_form
+    LINKDEF wire_hit_linkdef.hpp
+  )
+endif()
+
 file(GLOB test_files ${CMAKE_CURRENT_SOURCE_DIR}/*.dat)
 file(COPY ${test_files} DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 
 file(GLOB test_files_art ${CMAKE_CURRENT_SOURCE_DIR}/art_hits_*.txt)
 file(COPY ${test_files_art} DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+endif()
+
+if(TARGET gauss_hit_finder_form)
+  function(
+    add_wire_hit_form_cases
+    design
+    backend
+    creator
+    hits
+    pairs
+  )
+    set(
+      original
+      "${CMAKE_CURRENT_SOURCE_DIR}/test_find_hits_with_gaussians_design${design}.jsonnet"
+    )
+    set(workdir "${CMAKE_CURRENT_BINARY_DIR}/form_${design}_${backend}")
+    file(MAKE_DIRECTORY "${workdir}")
+    set(writer_dir "${workdir}/producer")
+    file(MAKE_DIRECTORY "${writer_dir}")
+    file(COPY ${test_files} DESTINATION "${writer_dir}")
+    foreach(
+      mode
+      IN
+      ITEMS write write_foreign complete split hits unresolved missing foreign
+    )
+      set(name wire_hit_form_${design}_${backend}_${mode})
+      set(run_dir "${workdir}")
+      if(mode STREQUAL write OR mode STREQUAL write_foreign)
+        set(run_dir "${writer_dir}")
+      endif()
+      set(job "${workdir}/${mode}.jsonnet")
+      configure_file(wire_hit_form.jsonnet.in "${job}" @ONLY)
+      add_test(
+        NAME "${name}"
+        COMMAND
+          ${CMAKE_COMMAND} "-Dphlex=$<TARGET_FILE:phlex::phlex>" "-Djob=${job}" "-Dmode=${mode}"
+          "-Dart_dir=${CMAKE_CURRENT_BINARY_DIR}" "-Dsystem=${CMAKE_SYSTEM_NAME}"
+          "-Dcompare=${CMAKE_CURRENT_SOURCE_DIR}/compare_hits.py" "-Dpython=${Python3_EXECUTABLE}"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_wire_hit_form.cmake"
+        WORKING_DIRECTORY "${run_dir}"
+      )
+      set_tests_properties(
+        "${name}"
+        PROPERTIES
+          ENVIRONMENT
+            "PHLEX_PLUGIN_PATH=${CMAKE_CURRENT_BINARY_DIR}:$<TARGET_FILE_DIR:phlex::form>"
+      )
+      set(prefix "wire_hit_form_${design}_${backend}")
+      if(mode STREQUAL write OR mode STREQUAL write_foreign)
+        set_tests_properties("${name}" PROPERTIES FIXTURES_SETUP "${prefix}_${mode}")
+      elseif(mode STREQUAL foreign)
+        set_tests_properties(
+          "${name}"
+          PROPERTIES FIXTURES_REQUIRED "${prefix}_write;${prefix}_write_foreign"
+        )
+      else()
+        set_tests_properties("${name}" PROPERTIES FIXTURES_REQUIRED "${prefix}_write")
+      endif()
+    endforeach()
+  endfunction()
+
+  option(GAUSS_HIT_FINDER_TEST_RNTUPLE "Run FORM examples with RNTuple as well as TTree" OFF)
+  set(gauss_form_backends ROOT_TTREE)
+  if(GAUSS_HIT_FINDER_TEST_RNTUPLE)
+    list(APPEND gauss_form_backends ROOT_RNTUPLE)
+  endif()
+  foreach(backend IN LISTS gauss_form_backends)
+    add_wire_hit_form_cases(0 ${backend} find_hits_with_gaussians_design0 hits wire_hits)
+    add_wire_hit_form_cases(5 ${backend} fold_roi_hits_into_vector folded_hits folded_wire_hits)
+  endforeach()
+endif()
 
 # -----------------------------------------------------------------------
 # Integration tests
@@ -112,10 +202,6 @@ file(COPY ${test_files_art} DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 # phlex executable, the jsonnet configuration file, and a prefix
 # for the output filenames.
 # -----------------------------------------------------------------------
-
-if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-  find_package(Python3 REQUIRED COMPONENTS Interpreter)
-endif()
 
 set(all_run_tests "")
 

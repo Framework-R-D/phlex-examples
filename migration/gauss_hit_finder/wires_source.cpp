@@ -22,6 +22,7 @@ using namespace phlex;
 PHLEX_REGISTER_PROVIDERS(m, config)
 {
   auto const layer = config.get<std::string>("layer");
+  auto const suffix = config.get<std::string>("suffix", "");
 
   m.provide("provide_wires",
             [](data_cell_index const& id) -> std::vector<recob::Wire> {
@@ -33,5 +34,5 @@ PHLEX_REGISTER_PROVIDERS(m, config)
               throw std::runtime_error("Failure while reading from file: " + filename);
               return {};
             })
-    .output_product("wires", "", experimental::identifier{layer});
+    .output_product("wires", experimental::suffix_t{suffix}, experimental::identifier{layer});
 }
