@@ -23,7 +23,7 @@
     // Write "sum" data product to output file
     output: {
       cpp: 'form_module',
-      products: ['i', 'j', 'sum'],
+      products: ['sum'],
     },
   },
 }
